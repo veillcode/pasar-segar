@@ -1,0 +1,165 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Inter", "DM Sans", "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+  --color-success: var(--primary);
+
+  --shadow-card: 0 1px 2px rgba(20, 20, 20, 0.04), 0 4px 16px rgba(20, 20, 20, 0.06);
+  --shadow-soft: 0 1px 2px rgba(20, 20, 20, 0.04);
+  --shadow-pop: 0 8px 24px rgba(46, 125, 50, 0.18);
+}
+
+:root {
+  --background: #fcfcf9;
+  --surface: #fcfcf9;
+  --foreground: #222222;
+  --card: #ffffff;
+  --card-foreground: #222222;
+  --primary: #2e7d32;
+  --primary-foreground: #ffffff;
+  --primary-soft: #e8f3e9;
+  --secondary: #d32f2f;
+  --secondary-foreground: #ffffff;
+  --accent: #f9a825;
+  --accent-foreground: #222222;
+  --muted: #f4f4f0;
+  --muted-foreground: #666666;
+  --destructive: #d32f2f;
+  --border: #e8e7e1;
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html, body, #root {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Mobile phone frame on desktop */
+.phone-shell {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--color-background);
+  position: relative;
+}
+
+@media (min-width: 640px) {
+  .phone-shell {
+    margin-top: 24px;
+    margin-bottom: 24px;
+    min-height: calc(100dvh - 48px);
+    border-radius: 36px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12), 0 4px 16px rgba(0,0,0,0.06);
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+  }
+  body {
+    background: #f2f2ee;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+/* Konten muncul halus */
+html { scrollbar-gutter: stable; }
+@keyframes rise { from { opacity: 0; transform: translateY(-4px); } }
+.rise { animation: rise 240ms ease-out backwards; }
+@keyframes slide-up { from { transform: translateY(100%); } }
+.slide-up { animation: slide-up 450ms cubic-bezier(0.22, 1, 0.36, 1) 500ms backwards; }
+
+/* Transisi antar menu dan halaman (simpel, hanya opacity & sedikit transform) */
+@keyframes page-from-right {
+  from { opacity: 0; transform: translateX(6px); }
+}
+@keyframes page-from-left {
+  from { opacity: 0; transform: translateX(-6px); }
+}
+@keyframes page-push {
+  from { opacity: 0; transform: translateX(8px); }
+}
+@keyframes page-pop {
+  from { opacity: 0; transform: translateX(-8px); }
+}
+@keyframes page-fade {
+  from { opacity: 0; }
+}
+@keyframes check-pop {
+  from { opacity: 0; transform: scale(0.88); }
+}
+
+.page-forward { animation: page-from-right 180ms ease-out backwards; }
+.page-back { animation: page-from-left 180ms ease-out backwards; }
+.page-push { animation: page-push 200ms ease-out backwards; }
+.page-pop { animation: page-pop 180ms ease-out backwards; }
+.page-fade { animation: page-fade 180ms ease-out backwards; }
+.check-pop { animation: check-pop 240ms ease-out backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .slide-up,
+  .page-forward, .page-back, .page-push, .page-pop, .page-fade, .check-pop,
+  .blob-float, .blob-float-slow, .blob-halo, .handle-pulse {
+    animation: none;
+  }
+}
+
+/* Animasi halus onboarding liquid swipe */
+@keyframes blob-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); border-radius: 62% 38% 46% 54% / 58% 42% 58% 42%; }
+  50% { transform: translateY(-7px) rotate(1.5deg); border-radius: 52% 48% 58% 42% / 44% 58% 42% 56%; }
+}
+@keyframes blob-float-slow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); border-radius: 46% 54% 62% 38% / 54% 38% 62% 46%; }
+  50% { transform: translateY(6px) rotate(-2deg); border-radius: 58% 42% 48% 52% / 46% 56% 44% 54%; }
+}
+@keyframes blob-halo {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.04) rotate(4deg); }
+}
+@keyframes handle-pulse {
+  0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 0 0 0 rgba(255, 255, 255, 0.45); }
+  50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22), 0 0 0 8px rgba(255, 255, 255, 0); }
+}
+.blob-float { animation: blob-float 6.5s ease-in-out infinite; }
+.blob-float-slow { animation: blob-float-slow 7.5s ease-in-out infinite; }
+.blob-halo { animation: blob-halo 8s ease-in-out infinite; }
+.handle-pulse { animation: handle-pulse 2.4s ease-in-out infinite; }
