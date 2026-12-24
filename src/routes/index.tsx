@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Menu, Search, ShoppingCart, Truck, Leaf, Tag, ChevronRight, Star } from "lucide-react";
+import { Menu, Search, ShoppingCart, Truck, Leaf, Tag, ChevronRight } from "lucide-react";
 import { MobileShell } from "@/components/MobileShell";
 import { ProductCard } from "@/components/ProductCard";
 import { CATEGORIES } from "@/lib/products";
@@ -143,23 +143,6 @@ function Index() {
               </div>
             </div>
           ))}
-        </div>
-      </section>
-
-      <section className="px-4 mt-5">
-        <h2 className="text-base font-bold mb-3">Testimoni Pelanggan</h2>
-        <div className="bg-white rounded-2xl border border-border p-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary-soft flex items-center justify-center font-bold text-primary">SA</div>
-            <div className="flex-1">
-              <p className="font-semibold text-sm">Siti Aisyah</p>
-              <p className="text-xs text-muted-foreground">Depok</p>
-            </div>
-            <div className="flex items-center gap-1 text-xs font-semibold">
-              <Star className="h-4 w-4 fill-accent text-accent" /> 5.0
-            </div>
-          </div>
-          <p className="mt-3 text-sm text-foreground leading-relaxed">"Sayurnya selalu segar dan pengiriman cepat. Cabainya juga lebih murah dibanding pasar sekitar rumah."</p>
         </div>
       </section>
 

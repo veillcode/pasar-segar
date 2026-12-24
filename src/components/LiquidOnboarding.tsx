@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { ChevronLeft, ChevronRight, Leaf, ShoppingBag, Truck } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import heroMarket from "@/assets/hero-market.jpg";
+import heroMarket from "@/assets/hero-onboarding.jpg";
 import cabaiMerah from "@/assets/cabai-merah-keriting.jpg";
 import bawangMerah from "@/assets/bawang-merah.jpg";
 import tomat from "@/assets/tomat.jpg";
@@ -177,7 +177,7 @@ function SlideContent({ slide }: { slide: Slide }) {
                 }}
               />
               <div
-                className="blob-float relative h-[256px] w-[256px] overflow-hidden border-[5px] border-white shadow-[0_24px_60px_rgba(30,60,32,0.2)]"
+                className="blob-float relative h-[256px] w-[256px] overflow-hidden border-[5px] border-white shadow-[0_8px_20px_rgba(30,60,32,0.18)]"
                 style={{ borderRadius: "62% 38% 46% 54% / 58% 42% 58% 42%" }}
               >
                 <img
@@ -185,6 +185,7 @@ function SlideContent({ slide }: { slide: Slide }) {
                   alt={slide.title}
                   className="h-full w-full scale-105 object-cover"
                   draggable={false}
+                  decoding="async"
                 />
               </div>
             </div>
@@ -198,22 +199,22 @@ function SlideContent({ slide }: { slide: Slide }) {
                 }}
               />
               <div
-                className="blob-float-slow absolute left-1 bottom-2 h-[126px] w-[126px] overflow-hidden border-4 border-white/95 shadow-[0_16px_36px_rgba(0,0,0,0.22)]"
+                className="blob-float-slow absolute left-1 bottom-2 h-[126px] w-[126px] overflow-hidden border-4 border-white/95 shadow-[0_6px_14px_rgba(0,0,0,0.2)]"
                 style={{ borderRadius: "46% 54% 62% 38% / 54% 38% 62% 46%", animationDelay: "-1.5s" }}
               >
-                <img src={slide.images[1]} alt="" className="h-full w-full scale-105 object-cover" draggable={false} />
+                <img src={slide.images[1]} alt="" className="h-full w-full scale-105 object-cover" draggable={false} decoding="async" />
               </div>
               <div
-                className="blob-float-slow absolute right-1 top-10 h-[116px] w-[116px] overflow-hidden border-4 border-white/95 shadow-[0_16px_36px_rgba(0,0,0,0.22)]"
+                className="blob-float-slow absolute right-1 top-10 h-[116px] w-[116px] overflow-hidden border-4 border-white/95 shadow-[0_6px_14px_rgba(0,0,0,0.2)]"
                 style={{ borderRadius: "58% 42% 48% 52% / 46% 56% 44% 54%", animationDelay: "-3.2s" }}
               >
-                <img src={slide.images[2]} alt="" className="h-full w-full scale-105 object-cover" draggable={false} />
+                <img src={slide.images[2]} alt="" className="h-full w-full scale-105 object-cover" draggable={false} decoding="async" />
               </div>
               <div
-                className="blob-float absolute left-1/2 top-0 h-[196px] w-[196px] -translate-x-1/2 overflow-hidden border-[5px] border-white shadow-[0_24px_56px_rgba(0,0,0,0.28)]"
+                className="blob-float absolute left-1/2 top-0 h-[196px] w-[196px] -translate-x-1/2 overflow-hidden border-[5px] border-white shadow-[0_8px_20px_rgba(0,0,0,0.24)]"
                 style={{ borderRadius: "62% 38% 46% 54% / 58% 42% 58% 42%" }}
               >
-                <img src={slide.images[0]} alt="" className="h-full w-full scale-105 object-cover" draggable={false} />
+                <img src={slide.images[0]} alt="" className="h-full w-full scale-105 object-cover" draggable={false} decoding="async" />
               </div>
             </div>
           )}
@@ -252,8 +253,7 @@ export function LiquidOnboarding({ onFinish }: { onFinish?: () => void }) {
 
   // Refs DOM untuk update 60fps tanpa re-render React saat geser
   const containerRef = useRef<HTMLDivElement>(null);
-  const clipPathRef = useRef<SVGPathElement>(null);
-  const strokePathRef = useRef<SVGPathElement>(null);
+  const nextLayerRef = useRef<HTMLDivElement>(null);
   const currentWrapRef = useRef<HTMLDivElement>(null);
   const nextContentRef = useRef<HTMLDivElement>(null);
   const handleBtnRef = useRef<HTMLButtonElement>(null);
@@ -279,10 +279,10 @@ export function LiquidOnboarding({ onFinish }: { onFinish?: () => void }) {
     const path = buildLiquidClipPath(w, h, tarik, cy, isi);
     const progress = Math.max(isi, tarik / Math.max(1, w));
 
-    if (clipPathRef.current) clipPathRef.current.setAttribute("d", path);
-    if (strokePathRef.current) {
-      strokePathRef.current.setAttribute("d", path);
-      strokePathRef.current.style.opacity = progress > 0.02 ? "1" : "0";
+    if (nextLayerRef.current) {
+      const clip = `path("${path}")`;
+      nextLayerRef.current.style.clipPath = clip;
+      nextLayerRef.current.style.setProperty("-webkit-clip-path", clip);
     }
     if (currentWrapRef.current) {
       currentWrapRef.current.style.transform =
@@ -311,7 +311,8 @@ export function LiquidOnboarding({ onFinish }: { onFinish?: () => void }) {
     requestAnimationFrame(applyFrame);
   }, [applyFrame]);
 
-  useEffect(() => {
+  // useLayoutEffect: bentuk gelombang terpasang sebelum layar digambar (tanpa kedip)
+  useLayoutEffect(() => {
     const el = containerRef.current;
     const updateSize = () => {
       if (!containerRef.current) return;
@@ -359,6 +360,7 @@ export function LiquidOnboarding({ onFinish }: { onFinish?: () => void }) {
     }
 
     animatingRef.current = true;
+    containerRef.current?.classList.add("onb-moving");
     const startIsi = stateRef.current.isi;
     const start = performance.now();
     const duration = 420;
@@ -371,6 +373,7 @@ export function LiquidOnboarding({ onFinish }: { onFinish?: () => void }) {
         rafRef.current = requestAnimationFrame(step);
       } else {
         animatingRef.current = false;
+        containerRef.current?.classList.remove("onb-moving");
         stateRef.current = { tarik: 0, isi: 0, waveY: 0.58 };
         setIndex((i) => Math.min(SLIDES.length - 1, i + 1));
       }
@@ -395,6 +398,7 @@ export function LiquidOnboarding({ onFinish }: { onFinish?: () => void }) {
         rafRef.current = requestAnimationFrame(step);
       } else {
         animatingRef.current = false;
+        containerRef.current?.classList.remove("onb-moving");
         stateRef.current.tarik = 0;
         stateRef.current.waveY = 0.58;
         applyFrame();
@@ -406,6 +410,7 @@ export function LiquidOnboarding({ onFinish }: { onFinish?: () => void }) {
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (animatingRef.current || index >= SLIDES.length - 1) return;
     const now = performance.now();
+    containerRef.current?.classList.add("onb-moving");
     dragRef.current = { active: true, startX: e.clientX, lastX: e.clientX, lastT: now, vx: 0 };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -447,7 +452,6 @@ export function LiquidOnboarding({ onFinish }: { onFinish?: () => void }) {
   const current = SLIDES[index];
   const next = SLIDES[index + 1];
   const isLast = index === SLIDES.length - 1;
-  const clipPathId = "liquid-onboarding-wave";
   const iconIsDark = next?.id === "delivery";
 
   return (
@@ -486,41 +490,11 @@ export function LiquidOnboarding({ onFinish }: { onFinish?: () => void }) {
         {/* Tonjolan cair di tepi kanan */}
         {next && (
           <>
-            <svg className="pointer-events-none absolute inset-0 h-0 w-0" aria-hidden="true">
-              <defs>
-                <clipPath id={clipPathId} clipPathUnits="userSpaceOnUse">
-                  <path ref={clipPathRef} d="" />
-                </clipPath>
-              </defs>
-            </svg>
-
-            <div
-              className="pointer-events-none absolute inset-0 z-20"
-              style={{
-                backgroundColor: next.bg,
-                clipPath: `url(#${clipPathId})`,
-                WebkitClipPath: `url(#${clipPathId})`,
-              }}
-            >
+            <div ref={nextLayerRef} className="onb-next pointer-events-none absolute inset-0 z-20" style={{ backgroundColor: next.bg }}>
               <div ref={nextContentRef} className="h-full w-full will-change-transform" style={{ opacity: 0 }}>
                 <SlideContent slide={next} />
               </div>
             </div>
-
-            {/* Kilau tipis di tepi gelombang saat digeser */}
-            <svg
-              className="pointer-events-none absolute inset-0 z-25 h-full w-full"
-              aria-hidden="true"
-            >
-              <path
-                ref={strokePathRef}
-                d=""
-                fill="none"
-                stroke="rgba(255,255,255,0.28)"
-                strokeWidth="2"
-                style={{ opacity: 0 }}
-              />
-            </svg>
 
             {/* Tombol lingkaran outline bersih dengan ikon < */}
             <button

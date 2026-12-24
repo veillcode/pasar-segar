@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, User, Receipt, Heart, LogOut, ChevronRight, Loader2, Package, Shield } from "lucide-react";
+import { ArrowLeft, User, Receipt, Heart, LogOut, ChevronRight, Loader2, Package, Shield, Star } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MobileShell } from "@/components/MobileShell";
 import { useAuth, signOut } from "@/lib/auth";
@@ -67,6 +67,7 @@ function AkunPage() {
           <h2 className="mt-4 font-bold text-lg">Belum masuk</h2>
           <p className="text-sm text-muted-foreground mt-1">Masuk untuk melihat pesanan dan profil Anda.</p>
           <Link to="/auth" className="inline-block mt-5 bg-primary text-primary-foreground font-bold px-8 py-3 rounded-xl">Masuk / Daftar</Link>
+          <Link to="/ulasan" className="block mt-4 text-sm font-semibold text-primary">Lihat Rating & Testimoni</Link>
         </div>
       </MobileShell>
     );
@@ -163,6 +164,12 @@ function AkunPage() {
             {wishCount > 0 && (
               <span className="text-xs text-muted-foreground">{wishCount}</span>
             )}
+            <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
+          </Link>
+
+          <Link to="/ulasan" className="flex items-center gap-3 px-4 py-3 transition-colors active:bg-muted/60">
+            <Star className="h-4 w-4 text-muted-foreground" />
+            <span className="flex-1 text-sm text-foreground">Rating & Testimoni</span>
             <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
           </Link>
 

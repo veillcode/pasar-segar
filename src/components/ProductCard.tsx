@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Star, Plus, ShoppingCart } from "lucide-react";
+import { Plus, ShoppingCart } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { rupiah } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -25,10 +25,7 @@ export function ProductCard({ product, variant = "grid" }: { product: Product; v
           <p className="text-xs text-muted-foreground mt-0.5">{product.weight}</p>
           <p className="font-bold text-foreground mt-1">{rupiah(product.price)}<span className="text-xs font-normal text-muted-foreground">/{product.weight.split(" ")[1]}</span></p>
           <div className="flex items-center justify-between mt-auto pt-1">
-            <span className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Star className="h-3 w-3 fill-accent text-accent" />
-              {product.rating} <span>({product.reviews >= 1000 ? `${(product.reviews/1000).toFixed(1)}k` : product.reviews})</span>
-            </span>
+            <span />
             <button
               onClick={(e) => { e.preventDefault(); add(product.id); }}
               className="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 transition-transform duration-150 ease-out active:scale-95"
@@ -56,10 +53,6 @@ export function ProductCard({ product, variant = "grid" }: { product: Product; v
         <h3 data-shared="title" style={sharedStyle(product.slug, "title")} className="font-semibold text-sm text-foreground line-clamp-1">{product.name}</h3>
         <p className="text-[11px] text-muted-foreground">{product.weight}</p>
         <p className="font-bold text-foreground mt-1 text-[15px]">{rupiah(product.price)}<span className="text-[11px] font-normal text-muted-foreground">/{product.weight.split(" ")[1]}</span></p>
-        <div className="flex items-center gap-1 text-[11px] text-muted-foreground mt-0.5">
-          <Star className="h-3 w-3 fill-accent text-accent" />
-          {product.rating} ({product.reviews >= 1000 ? `${(product.reviews/1000).toFixed(1)}k` : product.reviews})
-        </div>
         <div className="mt-2 flex gap-1.5">
           <button
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); selectForCheckout(product.id); navigate({ to: "/checkout" }); }}

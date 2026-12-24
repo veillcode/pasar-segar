@@ -144,12 +144,12 @@ html { scrollbar-gutter: stable; }
 
 /* Animasi halus onboarding liquid swipe */
 @keyframes blob-float {
-  0%, 100% { transform: translateY(0px) rotate(0deg); border-radius: 62% 38% 46% 54% / 58% 42% 58% 42%; }
-  50% { transform: translateY(-7px) rotate(1.5deg); border-radius: 52% 48% 58% 42% / 44% 58% 42% 56%; }
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(1.5deg); }
 }
 @keyframes blob-float-slow {
-  0%, 100% { transform: translateY(0px) rotate(0deg); border-radius: 46% 54% 62% 38% / 54% 38% 62% 46%; }
-  50% { transform: translateY(6px) rotate(-2deg); border-radius: 58% 42% 48% 52% / 46% 56% 44% 54%; }
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(6px) rotate(-2deg); }
 }
 @keyframes blob-halo {
   0%, 100% { transform: scale(1) rotate(0deg); }
@@ -163,3 +163,7 @@ html { scrollbar-gutter: stable; }
 .blob-float-slow { animation: blob-float-slow 7.5s ease-in-out infinite; }
 .blob-halo { animation: blob-halo 8s ease-in-out infinite; }
 .handle-pulse { animation: handle-pulse 2.4s ease-in-out infinite; }
+
+/* Onboarding ringan: slide yang belum tampil diam, semua diam saat digeser */
+.onb-next * { animation: none !important; }
+.onb-moving * { animation-play-state: paused !important; }

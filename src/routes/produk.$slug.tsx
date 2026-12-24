@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Heart, Star, Minus, Plus, Shield } from "lucide-react";
+import { ArrowLeft, Heart, Minus, Plus, Shield } from "lucide-react";
 import { MobileShell } from "@/components/MobileShell";
 import { ProductCard } from "@/components/ProductCard";
 import { findProduct, PRODUCTS } from "@/lib/products";
@@ -92,10 +92,6 @@ function ProdukDetail() {
           <div>
             <h2 data-shared="title" className="text-2xl font-extrabold w-fit">{product.name}</h2>
             <p className="rise text-xs text-muted-foreground" style={{ animationDelay: "400ms" }}>{product.weight} · Stok {product.stock}</p>
-          </div>
-          <div className="rise flex items-center gap-1 text-sm font-semibold" style={{ animationDelay: "400ms" }}>
-            <Star className="h-4 w-4 fill-accent text-accent" /> {product.rating}
-            <span className="text-xs text-muted-foreground font-normal">({product.reviews})</span>
           </div>
         </div>
         <div className="rise mt-2 flex items-baseline gap-2" style={{ animationDelay: "500ms" }}>
