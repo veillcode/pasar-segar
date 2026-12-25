@@ -1,0 +1,85 @@
+/* Hanya transform & opacity yang dianimasikan (kecuali garis centang: stroke-dashoffset). */
+.pay-root { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.pay-scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.25); animation: pay-fade .25s ease both; }
+.pay-sheet {
+  position: relative; width: 100%; max-width: 430px; max-height: 100dvh; overflow-y: auto;
+  background: #fff; border-radius: 32px 32px 0 0; outline: none;
+  padding: 12px 24px calc(28px + env(safe-area-inset-bottom));
+  font-family: var(--font-sans); text-align: center;
+  animation: pay-up .36s cubic-bezier(.22, 1, .36, 1) both;
+}
+.pay-handle { width: 36px; height: 4px; margin: 0 auto 16px; border-radius: 4px; background: #e2e2df; }
+.pay-body { display: flex; min-height: 248px; flex-direction: column; align-items: center; animation: pay-fade .2s ease both; }
+.is-closing .pay-scrim { animation: pay-fade .22s ease reverse both; }
+.is-closing .pay-sheet { animation: pay-down .24s ease-in both; pointer-events: none; }
+
+.pay-art { width: 140px; height: 100px; overflow: visible; }
+.pay-caption { margin: 16px 0 24px; font-size: 14px; color: #4a4a4a; }
+.pay-title { display: flex; align-items: center; gap: 6px; margin-top: 18px; font-size: 20px; font-weight: 700; color: #1a1a1a; }
+.pay-sub { max-width: 300px; margin: 8px 0 24px; font-size: 14px; line-height: 1.5; color: #666; }
+
+.pay-actions { display: flex; gap: 12px; width: 100%; margin-top: auto; }
+.pay-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 50px; padding: 0 20px; border-radius: 999px; font-size: 15px; font-weight: 600;
+  transition: transform .15s ease;
+}
+.pay-btn:active:not(:disabled) { transform: scale(.97); }
+.pay-btn:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 2px; }
+.pay-actions .pay-btn { flex: 1; min-width: 0; padding: 0 10px; white-space: nowrap; }
+.pay-primary { background: #2e7d32; color: #fff; }
+.pay-secondary { background: #f2f2f0; color: #1a1a1a; }
+.pay-single { min-width: 180px; margin-top: auto; cursor: progress; }
+
+.pay-spinner { width: 18px; height: 18px; animation: pay-spin .8s steps(8) infinite; }
+.pay-plane { transform-box: fill-box; transform-origin: center; animation: pay-fly 1.6s ease-in-out infinite; }
+.pay-speed { animation: pay-speed 1.2s ease-in-out infinite both; }
+.pay-speed-2 { animation-delay: .18s; }
+.pay-speed-3 { animation-delay: .36s; }
+
+.pay-badge, .pay-ring, .pay-warning, .pay-mark { transform-box: fill-box; transform-origin: center; }
+.pay-badge { animation: pay-pop .5s ease-out both; }
+.pay-check { stroke-dasharray: 1; animation: pay-draw .4s .42s ease-out both; }
+.pay-ring { opacity: 0; animation: pay-ring .8s .5s ease-out; }
+.pay-confetti { width: 22px; height: 22px; transform-origin: 20% 80%; animation: pay-wiggle .7s .6s ease-in-out 2; }
+.pay-warning { animation: pay-shake .7s .2s ease-in-out both; }
+.pay-mark { animation: pay-bob 1.6s 1s ease-in-out infinite; }
+
+.pay-demo {
+  position: fixed; top: 10px; right: 8px; z-index: 70; display: flex; gap: 2px; padding: 2px;
+  background: #fff; border: 1px solid #e8e7e1; border-radius: 999px; font-size: 11px;
+}
+.pay-demo button { padding: 4px 8px; border-radius: 999px; color: #666; }
+.pay-demo button[aria-pressed="true"] { background: #1a1a1a; color: #fff; }
+@media (min-width: 640px) { .pay-demo { top: 24px; left: 16px; right: auto; } }
+
+@keyframes pay-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pay-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes pay-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes pay-spin { to { transform: rotate(360deg); } }
+@keyframes pay-fly {
+  0%, 100% { transform: translate(-3px, 3px) rotate(-3deg); }
+  50% { transform: translate(6px, -6px) rotate(3deg); }
+}
+@keyframes pay-speed {
+  0% { opacity: 0; transform: translate(6px, -5px); }
+  40% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-9px, 8px); }
+}
+@keyframes pay-pop { 0% { transform: scale(0); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes pay-draw { from { stroke-dashoffset: 1; opacity: 0; } 1% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+@keyframes pay-ring { from { opacity: .6; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+@keyframes pay-wiggle { 0%, 100% { transform: rotate(0); } 33% { transform: rotate(-12deg); } 66% { transform: rotate(10deg); } }
+@keyframes pay-shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-8deg); }
+  40% { transform: rotate(8deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(3deg); }
+}
+@keyframes pay-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-root *, .pay-root { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+}
+@media (max-width: 359px) { .pay-actions .pay-btn { font-size: 13px; gap: 4px; } }

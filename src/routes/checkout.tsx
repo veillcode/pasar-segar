@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, MapPin, Check, Shield, ChevronRight, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, MapPin, Check, Shield, ChevronRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { MobileShell } from "@/components/MobileShell";
+import { DemoToggle, PaymentSheet, type DemoOutcome, type PayPhase } from "@/components/PaymentSheet";
 import { useCartDetails, useStore } from "@/lib/store";
 import { useShippingMap } from "@/lib/catalog";
 import { rupiah } from "@/lib/format";
@@ -33,7 +34,10 @@ function Step({ n, label, active, done }: { n: number; label: string; active?: b
 }
 
 function CheckoutPage() {
-  const { items, subtotal, count } = useCartDetails();
+  const cart = useCartDetails();
+  // isi pesanan dibekukan saat bayar, supaya tampilan tidak kosong setelah keranjang dihapus
+  const [frozen, setFrozen] = useState<(typeof cart & { ongkir: number }) | null>(null);
+  const { items, subtotal, count } = frozen ?? cart;
   const shipping = useStore((s) => s.shippingMethod);
   const setShipping = useStore((s) => s.setShipping);
   const payment = useStore((s) => s.paymentMethod);
@@ -42,10 +46,18 @@ function CheckoutPage() {
   const clear = useStore((s) => s.clear);
   const navigate = useNavigate();
   const { user } = useAuth();
-  const [submitting, setSubmitting] = useState(false);
+  const [phase, setPhase] = useState<PayPhase | null>(null);
+  const [paid, setPaid] = useState(false);
+  const [outcome, setOutcome] = useState<DemoOutcome>("success");
+  const busy = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    return () => { alive.current = false; };
+  }, []);
   const shippingMap = useShippingMap();
 
-  const ongkir = shippingMap[shipping]?.price ?? 0;
+  const ongkir = frozen?.ongkir ?? shippingMap[shipping]?.price ?? 0;
   const total = subtotal + ongkir;
 
   const handleBayar = async () => {
@@ -54,8 +66,17 @@ function CheckoutPage() {
       navigate({ to: "/auth" });
       return;
     }
-    setSubmitting(true);
+    if (busy.current || paid) return;
+    busy.current = true;
+    setFrozen({ ...(frozen ?? cart), ongkir });
+    setPhase("loading");
     try {
+      await new Promise((r) => setTimeout(r, 2000)); // simulasi proses
+      if (!alive.current) return; // halaman sudah ditinggalkan: batal
+      if (outcome === "failed") {
+        setPhase("failed");
+        return;
+      }
       const { data: order, error } = await supabase
         .from("orders")
         .insert({
@@ -90,18 +111,21 @@ function CheckoutPage() {
       const snap = items.map((i) => ({ productId: i.productId, qty: i.qty }));
       setLastOrder(order.order_no, total, snap, user.id);
 
-      if (payment === "qris") {
-        navigate({ to: "/pembayaran/qris" });
-      } else {
-        await supabase.from("orders").update({ status: "paid" }).eq("id", order.id);
-        clear();
-        navigate({ to: "/status" });
-      }
+      await supabase.from("orders").update({ status: "paid" }).eq("id", order.id);
+      clear();
+      setPaid(true);
+      setPhase("success");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Gagal membuat pesanan");
+      console.error(e);
+      setPhase("failed");
     } finally {
-      setSubmitting(false);
+      busy.current = false;
     }
+  };
+
+  const closeSheet = () => {
+    setPhase(null);
+    if (!paid) setFrozen(null);
   };
 
   if (items.length === 0) {
@@ -125,9 +149,9 @@ function CheckoutPage() {
           <div className="flex-1 h-px bg-primary mx-1 mb-4" />
           <Step n={2} label="Pengiriman" done />
           <div className="flex-1 h-px bg-primary mx-1 mb-4" />
-          <Step n={3} label="Pembayaran" active />
-          <div className="flex-1 h-px bg-border mx-1 mb-4" />
-          <Step n={4} label="Konfirmasi" />
+          <Step n={3} label="Pembayaran" active done={paid} />
+          <div className={`flex-1 h-px mx-1 mb-4 ${paid ? "bg-primary" : "bg-border"}`} />
+          <Step n={4} label="Konfirmasi" done={paid} />
         </div>
       </header>
 
@@ -230,16 +254,27 @@ function CheckoutPage() {
       <div className="fixed bottom-0 left-0 right-0 z-30">
         <div className="phone-shell !min-h-0 !mt-0 !mb-0 !shadow-none !border-0">
           <div className="bg-white border-t border-border p-3">
-            <button disabled={submitting} onClick={handleBayar} className="w-full bg-primary text-primary-foreground font-bold py-3.5 rounded-xl flex items-center justify-between px-5 disabled:opacity-60">
+            <button disabled={phase !== null || paid} onClick={handleBayar} className="w-full bg-primary text-primary-foreground font-bold py-3.5 rounded-xl flex items-center justify-between px-5 disabled:opacity-60">
               <span className="text-left leading-tight">
-                <span className="block text-[15px]">{submitting ? "Memproses..." : "Bayar Sekarang"}</span>
+                <span className="block text-[15px]">{paid ? "Sudah Dibayar" : "Bayar Sekarang"}</span>
                 <span className="block text-xs font-normal opacity-90">Total: {rupiah(total)}</span>
               </span>
-              {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <ChevronRight className="h-5 w-5" />}
+              <ChevronRight className="h-5 w-5" />
             </button>
           </div>
         </div>
       </div>
+
+      {phase && (
+        <PaymentSheet
+          phase={phase}
+          total={total}
+          onClose={closeSheet}
+          onRetry={handleBayar}
+          onViewOrder={() => navigate({ to: "/detail-pesanan" })}
+        />
+      )}
+      {import.meta.env.DEV && <DemoToggle value={outcome} onChange={setOutcome} />}
     </MobileShell>
   );
 }
