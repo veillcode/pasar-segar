@@ -120,7 +120,7 @@ function StatusPage() {
       <div className="fixed bottom-0 left-0 right-0 z-30">
         <div className="phone-shell !min-h-0 !mt-0 !mb-0 !shadow-none !border-0">
           <div className="bg-white border-t border-border p-3 space-y-2">
-            <button className="w-full bg-primary text-primary-foreground font-bold py-3.5 rounded-xl">Lihat Detail Pesanan</button>
+            <Link to="/detail-pesanan" className="block w-full text-center bg-primary text-primary-foreground font-bold py-3.5 rounded-xl">Lihat Detail Pesanan</Link>
             <Link to="/" className="block w-full text-center border border-primary text-primary font-bold py-3 rounded-xl">Belanja Lagi</Link>
           </div>
         </div>
