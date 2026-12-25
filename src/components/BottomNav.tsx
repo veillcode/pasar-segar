@@ -1,18 +1,18 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, LayoutGrid, Heart, User } from "lucide-react";
+import { Home, LayoutGrid, Package, User } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useStore } from "@/lib/store";
 
 const tabs = [
   { to: "/", label: "Beranda", icon: Home },
   { to: "/kategori", label: "Kategori", icon: LayoutGrid },
-  { to: "/wishlist", label: "Wishlist", icon: Heart },
+  { to: "/pesanan", label: "Pesanan", icon: Package},
   { to: "/akun", label: "Akun", icon: User },
 ] as const;
 
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const wishCount = useStore((s) => s.wishlist.length);
+  const orderCount = useStore((s) => (s.lastOrderId ? 1 : 0));
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-[calc(100%-16px)] max-w-[400px] bg-background">
@@ -20,8 +20,8 @@ export function BottomNav() {
         {tabs.map((t) => {
           const active = t.to === "/" ? pathname === "/" : pathname.startsWith(t.to);
           const Icon = t.icon;
-          const showBadge = t.label === "Wishlist" && wishCount > 0;
-          const badgeNum = wishCount;
+          const showBadge = t.label === "Pesanan" && orderCount > 0;
+          const badgeNum = orderCount;
           return (
             <li key={t.to}>
               <Link
