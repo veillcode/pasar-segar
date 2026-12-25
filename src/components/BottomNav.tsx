@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, LayoutGrid, Package, User } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 
 const tabs = [
   { to: "/", label: "Beranda", icon: Home },
@@ -12,7 +13,8 @@ const tabs = [
 
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const orderCount = useStore((s) => (s.lastOrderId ? 1 : 0));
+  const { user } = useAuth();
+  const orderCount = useStore((s) => (user && s.lastOrderId && s.lastOrderUserId === user.id ? 1 : 0));
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-[calc(100%-16px)] max-w-[400px] bg-background">

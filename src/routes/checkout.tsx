@@ -88,7 +88,7 @@ function CheckoutPage() {
       if (itemErr) throw itemErr;
 
       const snap = items.map((i) => ({ productId: i.productId, qty: i.qty }));
-      setLastOrder(order.order_no, total, snap);
+      setLastOrder(order.order_no, total, snap, user.id);
 
       if (payment === "qris") {
         navigate({ to: "/pembayaran/qris" });

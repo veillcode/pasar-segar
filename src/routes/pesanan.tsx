@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bike, Check, Home, MessageCircle, Package, Phone, ReceiptText } from "lucide-react";
+import { ArrowLeft, Bike, Check, Home, MessageCircle, Package, Phone, ReceiptText } from "lucide-react";
 import { MobileShell } from "@/components/MobileShell";
 import { PesananScene } from "@/components/PesananScene";
 import { useStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 import { PRODUCTS } from "@/lib/products";
 
 export const Route = createFileRoute("/pesanan")({ component: PesananPage });
@@ -20,12 +21,13 @@ const STEPS = [["Diterima", ReceiptText], ["Dikemas", Package], ["Diantar", Bike
 const LAMA = [4000, 8000, 10000]; // simulasi, ms
 
 function PesananPage() {
-  const orderId = useStore((s) => s.lastOrderId);
+  const { user, loading } = useAuth();
+  // hanya tampilkan pesanan milik akun yang sedang login
+  const orderId = useStore((s) => (user && s.lastOrderUserId === user.id ? s.lastOrderId : undefined));
   const items = useStore((s) => s.lastOrderItems) ?? [];
   const [step, setStep] = useState(0);
-  const [demo, setDemo] = useState(false);
   const [info, setInfo] = useState("");
-  const aktif = demo || !!orderId;
+  const aktif = !!orderId;
   const selesaiKey = `pesanan-selesai:${orderId}`;
 
   useEffect(() => {
@@ -52,13 +54,16 @@ function PesananPage() {
 
   return (
     <MobileShell>
-      <header className="px-4 py-3 text-center font-bold">Pesanan kamu</header>
+      <header className="flex items-center px-4 py-3">
+        <Link to="/" aria-label="Kembali" className="-ml-1.5 p-1.5"><ArrowLeft className="h-5 w-5" /></Link>
+        <h1 className="flex-1 text-center font-bold">Pesanan kamu</h1>
+        <div className="w-7" />
+      </header>
       {!aktif ? (
         <div className="space-y-4 px-4 pb-24 text-center">
           <PesananScene step={0} />
-          <p className="font-bold">Belum ada pesanan</p>
-          <Link to="/" className="block rounded-2xl bg-primary py-4 font-bold text-primary-foreground">Mulai belanja</Link>
-          <button type="button" onClick={() => setDemo(true)} className="text-sm font-semibold text-primary">Lihat demo animasi</button>
+          <p className="font-bold">{loading ? "Memuat..." : user ? "Belum ada pesanan" : "Masuk dulu untuk lihat pesanan"}</p>
+          {!loading && <Link to={user ? "/" : "/auth"} className="block rounded-2xl bg-primary py-4 font-bold text-primary-foreground">{user ? "Mulai belanja" : "Masuk / Daftar"}</Link>}
         </div>
       ) : (
         <div className="space-y-4 px-4 pb-24">
@@ -81,9 +86,10 @@ function PesananPage() {
             ))}
           </ol>
           <div className="space-y-1 rounded-2xl border border-border bg-white p-4 text-sm shadow-sm">
-            <p className="font-bold">{orderId ?? "Pesanan demo"}</p>
+            <p className="font-bold">{orderId}</p>
             {items.map((i) => <p key={i.productId} className="text-muted-foreground">{i.qty} × {PRODUCTS.find((p) => p.id === i.productId)?.name ?? "Produk"}</p>)}
           </div>
+          {step < 4 && (
           <div className="flex items-center gap-3 rounded-2xl border border-border bg-white p-4 shadow-sm">
             <span className="grid h-11 w-11 place-items-center rounded-full bg-primary-soft font-bold text-primary">PB</span>
             <div className="flex-1"><p className="font-bold">Pak Budi</p><p className="text-xs text-muted-foreground">Kurir Pasar Segar</p></div>
@@ -91,6 +97,7 @@ function PesananPage() {
               <button key={n} type="button" aria-label={n} onClick={() => setInfo(`${n} belum tersedia di demo`)} className="grid h-10 w-10 place-items-center rounded-full bg-primary-soft text-primary active:scale-90"><Icon className="h-4 w-4" /></button>
             ))}
           </div>
+        )}
           {step >= 3 && (
             <motion.button type="button" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} onClick={terima} disabled={step === 4}
               className={`w-full rounded-2xl py-4 font-bold ${step === 4 ? "bg-primary-soft text-primary" : "bg-primary text-primary-foreground shadow-lg active:scale-[.98]"}`}>

@@ -23,6 +23,7 @@ interface State {
   shippingMethod: string;
   paymentMethod: "cod" | "transfer" | "qris" | "ewallet";
   lastOrderId?: string;
+  lastOrderUserId?: string;
   lastOrderTotal?: number;
   lastOrderItems?: CartItem[];
   add: (id: string, qty?: number) => void;
@@ -34,7 +35,7 @@ interface State {
   toggleWish: (id: string) => void;
   setShipping: (m: string) => void;
   setPayment: (m: State["paymentMethod"]) => void;
-  setLastOrder: (id: string, total: number, items: CartItem[]) => void;
+  setLastOrder: (id: string, total: number, items: CartItem[], userId?: string) => void;
   setDeliveryAddress: (address: string) => void;
   setDeliveryLandmark: (landmark: string) => void;
   setDeliveryCoordinates: (coordinates: DeliveryCoordinates | null) => void;
@@ -77,7 +78,7 @@ export const useStore = create<State>()(
         })),
       setShipping: (m) => set({ shippingMethod: m }),
       setPayment: (m) => set({ paymentMethod: m }),
-      setLastOrder: (id, total, items) => set({ lastOrderId: id, lastOrderTotal: total, lastOrderItems: items }),
+      setLastOrder: (id, total, items, userId) => set({ lastOrderUserId: userId, lastOrderId: id, lastOrderTotal: total, lastOrderItems: items }),
       setDeliveryAddress: (deliveryAddress) => set({ deliveryAddress }),
       setDeliveryLandmark: (deliveryLandmark) => set({ deliveryLandmark }),
       setDeliveryCoordinates: (deliveryCoordinates) => set({ deliveryCoordinates }),
