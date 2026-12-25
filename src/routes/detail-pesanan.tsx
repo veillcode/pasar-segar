@@ -62,7 +62,7 @@ function DetailPage() {
   return (
     <MobileShell hideNav>
       <header className="sticky top-0 z-20 flex items-center border-b border-border bg-background/95 px-4 py-3">
-        <button type="button" onClick={() => history.back()} aria-label="Kembali" className="-ml-1.5 p-1.5"><ArrowLeft className="h-5 w-5" /></button>
+        <button type="button" onClick={() => navigate({ to: "/", replace: true })} aria-label="Kembali" className="-ml-1.5 p-1.5"><ArrowLeft className="h-5 w-5" /></button>
         <h1 className="flex-1 text-center font-semibold">Detail Pesanan</h1>
         <div className="w-7" />
       </header>

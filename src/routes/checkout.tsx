@@ -271,7 +271,7 @@ function CheckoutPage() {
           total={total}
           onClose={closeSheet}
           onRetry={handleBayar}
-          onViewOrder={() => navigate({ to: "/detail-pesanan" })}
+          onViewOrder={() => navigate({ to: "/detail-pesanan", replace: true })}
         />
       )}
       {import.meta.env.DEV && <DemoToggle value={outcome} onChange={setOutcome} />}
