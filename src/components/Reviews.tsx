@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -21,17 +21,23 @@ function Stars({ value, onChange }: { value: number; onChange?: (n: number) => v
   );
 }
 
-function ReviewForm({ targetId, userId, defaultName, mine, onDone }: {
+function ReviewForm({ targetId, userId, defaultName, mine, onDone, onRatingChange }: {
   targetId: string;
   userId: string;
   defaultName: string;
   mine?: Review;
   onDone: () => void;
+  onRatingChange?: (n: number) => void;
 }) {
   const save = useReviews((s) => s.save);
   const [rating, setRating] = useState(mine?.rating ?? 0);
   const [name, setName] = useState(mine?.name ?? defaultName);
   const [text, setText] = useState(mine?.text ?? "");
+  // lapor pilihan bintang ke luar (untuk maskot); kembali 0 saat form ditutup
+  useEffect(() => {
+    onRatingChange?.(rating);
+    return () => onRatingChange?.(0);
+  }, [rating, onRatingChange]);
   const valid = rating > 0 && name.trim() && text.trim();
 
   return (
@@ -54,11 +60,12 @@ function ReviewForm({ targetId, userId, defaultName, mine, onDone }: {
   );
 }
 
-export function Reviews({ targetId, title, emptyText, limit = 20 }: {
+export function Reviews({ targetId, title, emptyText, limit = 20, onRatingChange }: {
   targetId: string;
   title: string;
   emptyText: string;
   limit?: number;
+  onRatingChange?: (n: number) => void;
 }) {
   const { user } = useAuth();
   const all = useReviews((s) => s.reviews);
@@ -81,7 +88,7 @@ export function Reviews({ targetId, title, emptyText, limit = 20 }: {
       </div>
 
       {open && user && (
-        <ReviewForm targetId={targetId} userId={user.id} defaultName={user.email?.split("@")[0] ?? ""} mine={mine} onDone={() => setOpen(false)} />
+        <ReviewForm targetId={targetId} userId={user.id} defaultName={user.email?.split("@")[0] ?? ""} mine={mine} onDone={() => setOpen(false)} onRatingChange={onRatingChange} />
       )}
 
       {list.length === 0 && <p className="text-sm text-muted-foreground">{emptyText}</p>}

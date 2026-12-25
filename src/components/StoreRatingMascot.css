@@ -1,0 +1,60 @@
+/* ukuran tetap: tidak ada layout shift */
+.srm { display: block; width: 9rem; height: 9.5625rem; margin: 0 auto .5rem; overflow: hidden; }
+
+/* pose per rating (transisi halus, sedikit memantul) */
+.srm #head, .srm #body, .srm #arm-left, .srm #arm-right, .srm #basket, .srm #eyebrows path, .srm .srm-look, .srm #mouth path {
+  transition: transform .7s cubic-bezier(.34,1.56,.64,1), opacity .5s;
+}
+.srm #head { transform-origin: 80px 84px; }
+.srm #body { transform-origin: 80px 140px; }
+.srm .srm-brow-l { transform-origin: 68px 50px; }
+.srm .srm-brow-r { transform-origin: 92px 50px; }
+
+.srm[data-rating="1"] #head { transform: translateY(7px) rotate(5deg); }
+.srm[data-rating="1"] #body { transform: scaleY(.95); }
+.srm[data-rating="1"] :is(#arm-left, #arm-right, #basket) { transform: translateY(5px); }
+.srm[data-rating="1"] .srm-brow-l { transform: translateY(2px) rotate(-18deg); }
+.srm[data-rating="1"] .srm-brow-r { transform: translateY(2px) rotate(18deg); }
+.srm[data-rating="2"] #head { transform: rotate(-7deg); }
+.srm[data-rating="2"] .srm-look { transform: translateX(3.5px); }
+.srm[data-rating="2"] .srm-brow-l { transform: rotate(-8deg); }
+.srm[data-rating="4"] #head { transform: translateY(-3px); }
+.srm[data-rating="4"] :is(#arm-left, #arm-right, #basket) { transform: translateY(-4px); }
+.srm[data-rating="4"] #eyebrows path, .srm[data-rating="5"] #eyebrows path { transform: translateY(-3px); }
+.srm[data-rating="5"] :is(#arm-left, #arm-right, #basket) { transform: translateY(-6px); }
+
+/* idle */
+.srm .srm-breathe { transform-origin: 80px 140px; animation: srm-breathe 2.4s ease-in-out infinite; }
+.srm .srm-blink { transform-origin: 80px 58px; animation: srm-blink 4s infinite; }
+.srm .srm-sway { transform-origin: 80px 120px; animation: srm-sway 2.4s ease-in-out infinite; }
+.srm[data-rating="1"] :is(.srm-breathe, .srm-sway) { animation-duration: 4.5s; }
+
+/* senang */
+.srm .srm-jump { transform-origin: 80px 162px; }
+.srm[data-rating="4"] .srm-jump { animation: srm-bounce 1.2s ease-in-out infinite; }
+.srm[data-rating="5"] .srm-jump { animation: srm-jump 1.1s ease-in-out infinite; }
+.srm[data-rating="5"] .srm-shadow { transform-origin: 80px 163px; animation: srm-shadow 1.1s ease-in-out infinite; }
+.srm[data-rating="5"] .srm-veg { animation: srm-veg 1.1s ease-in-out infinite; }
+.srm .srm-veg:nth-child(2) { animation-delay: .08s; }
+.srm .srm-veg:nth-child(3) { animation-delay: .16s; }
+.srm .srm-spark { opacity: 0; }
+.srm[data-rating="5"] .srm-spark { animation: srm-spark 1.1s ease-out infinite; }
+
+@keyframes srm-breathe { 50% { transform: scale(1.008, 1.015); } }
+@keyframes srm-blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+@keyframes srm-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+@keyframes srm-bounce { 40% { transform: translateY(-5px) scale(.98, 1.02); } 70% { transform: scale(1.02, .98); } }
+@keyframes srm-jump {
+  0%, 100% { transform: none; }
+  15% { transform: scale(1.07, .92); }
+  50% { transform: translateY(-11px) scale(.96, 1.04); }
+  82% { transform: scale(1.06, .93); }
+}
+@keyframes srm-shadow { 50% { transform: scale(.7); } }
+@keyframes srm-veg { 30% { transform: translateY(3px); } 65% { transform: translateY(-6px); } }
+@keyframes srm-spark { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px) scale(1.2) rotate(40deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .srm * { animation: none !important; transition: none !important; }
+  .srm[data-rating="5"] .srm-spark { opacity: 1; }
+}
