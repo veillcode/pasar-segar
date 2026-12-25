@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Bike, Check, Home, MessageCircle, Package, Phone, ReceiptText } from "lucide-react";
+import { ArrowLeft, Bike, Check, ChevronDown, Home, MessageCircle, Package, Phone, ReceiptText } from "lucide-react";
 import { MobileShell } from "@/components/MobileShell";
 import { PesananScene } from "@/components/PesananScene";
 import { useStore } from "@/lib/store";
@@ -28,6 +28,13 @@ function PesananPage() {
   const [step, setStep] = useState(0);
   const [info, setInfo] = useState("");
   const aktif = !!orderId;
+  const [buka, setBuka] = useState(false);
+  const total = useStore((s) => s.lastOrderTotal ?? 0);
+  const produk = items.flatMap((i) => {
+    const p = PRODUCTS.find((x) => x.id === i.productId);
+    return p ? [{ ...p, qty: i.qty }] : [];
+  });
+  const rp = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
   const selesaiKey = `pesanan-selesai:${orderId}`;
 
   useEffect(() => {
@@ -85,9 +92,32 @@ function PesananPage() {
               </li>
             ))}
           </ol>
-          <div className="space-y-1 rounded-2xl border border-border bg-white p-4 text-sm shadow-sm">
-            <p className="font-bold">{orderId}</p>
-            {items.map((i) => <p key={i.productId} className="text-muted-foreground">{i.qty} × {PRODUCTS.find((p) => p.id === i.productId)?.name ?? "Produk"}</p>)}
+          <div className="overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+            <button type="button" aria-expanded={buka} onClick={() => setBuka(!buka)} className="flex w-full items-center gap-3 p-3 text-left active:bg-muted/50">
+              {produk[0] && <img src={produk[0].image} alt="" className="h-12 w-12 rounded-xl object-cover" />}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-bold">{produk[0]?.name ?? "Pesananmu"}{produk.length > 1 && ` +${produk.length - 1} lainnya`}</span>
+                <span className="block text-xs text-muted-foreground">Lihat detail · {produk.reduce((a, p) => a + p.qty, 0)} barang</span>
+              </span>
+              <span className="text-sm font-bold text-primary">{rp(total)}</span>
+              <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${buka ? "rotate-180" : ""}`} />
+            </button>
+            <AnimatePresence initial={false}>
+              {buka && (
+                <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                  <ul className="space-y-3 border-t border-border p-3">
+                    {produk.map((p) => (
+                      <li key={p.id} className="flex items-center gap-3">
+                        <img src={p.image} alt={p.name} className="h-14 w-14 rounded-xl object-cover" />
+                        <div className="flex-1"><p className="text-sm font-semibold">{p.name}</p><p className="text-xs text-muted-foreground">{p.qty} × {rp(p.price)} ({p.weight})</p></div>
+                        <p className="text-sm font-bold">{rp(p.price * p.qty)}</p>
+                      </li>
+                    ))}
+                    <li className="border-t border-dashed border-border pt-2 text-xs text-muted-foreground">No. pesanan: {orderId}</li>
+                  </ul>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
           {step < 4 && (
           <div className="flex items-center gap-3 rounded-2xl border border-border bg-white p-4 shadow-sm">
@@ -97,13 +127,14 @@ function PesananPage() {
               <button key={n} type="button" aria-label={n} onClick={() => setInfo(`${n} belum tersedia di demo`)} className="grid h-10 w-10 place-items-center rounded-full bg-primary-soft text-primary active:scale-90"><Icon className="h-4 w-4" /></button>
             ))}
           </div>
-        )}
-          {step >= 3 && (
-            <motion.button type="button" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} onClick={terima} disabled={step === 4}
-              className={`w-full rounded-2xl py-4 font-bold ${step === 4 ? "bg-primary-soft text-primary" : "bg-primary text-primary-foreground shadow-lg active:scale-[.98]"}`}>
-              {step === 4 ? "✓ Pesanan diterima" : "Pesanan diterima"}
-            </motion.button>
           )}
+          <motion.button type="button" onClick={terima} disabled={step !== 3} whileTap={{ scale: 0.96 }}
+            animate={step === 3 ? { scale: [1, 1.03, 1] } : { scale: 1 }} transition={step === 3 ? { repeat: Infinity, duration: 1.6 } : undefined}
+            className={`flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-base font-bold transition-colors duration-500 ${step === 4 ? "bg-primary-soft text-primary" : "bg-primary text-primary-foreground disabled:opacity-35"} ${step === 3 ? "shadow-[0_10px_22px_-8px_rgba(35,131,79,.7)]" : ""}`}>
+            {step === 4 && <span className="grid h-5 w-5 place-items-center rounded-full bg-primary text-primary-foreground"><Check className="h-3.5 w-3.5" /></span>}
+            Pesanan diterima
+          </motion.button>
+          {step === 4 && <Link to="/" className="block text-center text-sm font-bold text-primary">Belanja lagi</Link>}
         </div>
       )}
       <AnimatePresence>
