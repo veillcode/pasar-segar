@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AkunRouteImport } from './routes/akun'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as DetailPesananRouteImport } from './routes/detail-pesanan'
 import { Route as KategoriRouteImport } from './routes/kategori'
 import { Route as KeranjangRouteImport } from './routes/keranjang'
 import { Route as PesananRouteImport } from './routes/pesanan'
@@ -46,6 +47,11 @@ const AuthRoute = AuthRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DetailPesananRoute = DetailPesananRouteImport.update({
+  id: '/detail-pesanan',
+  path: '/detail-pesanan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KategoriRoute = KategoriRouteImport.update({
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/akun': typeof AkunRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
+  '/detail-pesanan': typeof DetailPesananRoute
   '/kategori': typeof KategoriRoute
   '/keranjang': typeof KeranjangRoute
   '/pesanan': typeof PesananRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/akun': typeof AkunRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
+  '/detail-pesanan': typeof DetailPesananRoute
   '/kategori': typeof KategoriRoute
   '/keranjang': typeof KeranjangRoute
   '/pesanan': typeof PesananRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/akun': typeof AkunRoute
   '/auth': typeof AuthRoute
   '/checkout': typeof CheckoutRoute
+  '/detail-pesanan': typeof DetailPesananRoute
   '/kategori': typeof KategoriRoute
   '/keranjang': typeof KeranjangRoute
   '/pesanan': typeof PesananRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/akun'
     | '/auth'
     | '/checkout'
+    | '/detail-pesanan'
     | '/kategori'
     | '/keranjang'
     | '/pesanan'
@@ -158,6 +168,7 @@ export interface FileRouteTypes {
     | '/akun'
     | '/auth'
     | '/checkout'
+    | '/detail-pesanan'
     | '/kategori'
     | '/keranjang'
     | '/pesanan'
@@ -173,6 +184,7 @@ export interface FileRouteTypes {
     | '/akun'
     | '/auth'
     | '/checkout'
+    | '/detail-pesanan'
     | '/kategori'
     | '/keranjang'
     | '/pesanan'
@@ -189,6 +201,7 @@ export interface RootRouteChildren {
   AkunRoute: typeof AkunRoute
   AuthRoute: typeof AuthRoute
   CheckoutRoute: typeof CheckoutRoute
+  DetailPesananRoute: typeof DetailPesananRoute
   KategoriRoute: typeof KategoriRoute
   KeranjangRoute: typeof KeranjangRoute
   PesananRoute: typeof PesananRoute
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/detail-pesanan': {
+      id: '/detail-pesanan'
+      path: '/detail-pesanan'
+      fullPath: '/detail-pesanan'
+      preLoaderRoute: typeof DetailPesananRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kategori': {
@@ -301,6 +321,7 @@ const rootRouteChildren: RootRouteChildren = {
   AkunRoute: AkunRoute,
   AuthRoute: AuthRoute,
   CheckoutRoute: CheckoutRoute,
+  DetailPesananRoute: DetailPesananRoute,
   KategoriRoute: KategoriRoute,
   KeranjangRoute: KeranjangRoute,
   PesananRoute: PesananRoute,

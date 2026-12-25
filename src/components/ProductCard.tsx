@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { KonfirmasiKeranjang } from "@/components/KonfirmasiKeranjang";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Plus, ShoppingCart } from "lucide-react";
 import type { Product } from "@/lib/products";
@@ -6,12 +8,15 @@ import { useStore } from "@/lib/store";
 import { sharedStyle, startShared } from "@/lib/shared-transition";
 
 export function ProductCard({ product, variant = "grid" }: { product: Product; variant?: "grid" | "row" }) {
-  const add = useStore((s) => s.add);
+  const [tanya, setTanya] = useState(false);
+  const konfirmasi = tanya && <KonfirmasiKeranjang product={product} onClose={() => setTanya(false)} />;
   const selectForCheckout = useStore((s) => s.selectForCheckout);
   const navigate = useNavigate();
 
   if (variant === "row") {
     return (
+      <>
+      {konfirmasi}
       <Link
         to="/produk/$slug"
         params={{ slug: product.slug }}
@@ -27,7 +32,7 @@ export function ProductCard({ product, variant = "grid" }: { product: Product; v
           <div className="flex items-center justify-between mt-auto pt-1">
             <span />
             <button
-              onClick={(e) => { e.preventDefault(); add(product.id); }}
+              onClick={(e) => { e.preventDefault(); setTanya(true); }}
               className="bg-primary text-primary-foreground text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1 transition-transform duration-150 ease-out active:scale-95"
             >
               <Plus className="h-3.5 w-3.5" /> Keranjang
@@ -35,10 +40,13 @@ export function ProductCard({ product, variant = "grid" }: { product: Product; v
           </div>
         </div>
       </Link>
+      </>
     );
   }
 
   return (
+    <>
+    {konfirmasi}
     <Link
       to="/produk/$slug"
       params={{ slug: product.slug }}
@@ -62,7 +70,7 @@ export function ProductCard({ product, variant = "grid" }: { product: Product; v
           </button>
           <button
             aria-label={`Tambah ${product.name} ke keranjang`}
-            onClick={(e) => { e.preventDefault(); e.stopPropagation(); add(product.id); }}
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setTanya(true); }}
             className="h-8 w-8 shrink-0 bg-primary text-primary-foreground rounded-sm flex items-center justify-center transition-transform duration-150 ease-out active:scale-95"
           >
             <ShoppingCart className="h-4 w-4" strokeWidth={1.75} />
@@ -70,5 +78,6 @@ export function ProductCard({ product, variant = "grid" }: { product: Product; v
         </div>
       </div>
     </Link>
+    </>
   );
 }

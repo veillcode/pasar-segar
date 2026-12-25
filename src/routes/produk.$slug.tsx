@@ -1,3 +1,4 @@
+import { KonfirmasiKeranjang } from "@/components/KonfirmasiKeranjang";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Heart, Minus, Plus, Shield } from "lucide-react";
 import { MobileShell } from "@/components/MobileShell";
@@ -23,6 +24,7 @@ function ProdukDetail() {
   const allProducts = useProducts();
   const [qty, setQty] = useState(1);
   const add = useStore((s) => s.add);
+  const [tanya, setTanya] = useState(false);
   const wish = useStore((s) => s.wishlist);
   const toggleWish = useStore((s) => s.toggleWish);
   const navigate = useNavigate();
@@ -131,8 +133,9 @@ function ProdukDetail() {
               <span className="px-2.5 text-sm font-bold">{qty}</span>
               <button onClick={() => setQty(qty + 1)} className="px-2.5 py-2.5 text-primary"><Plus className="h-4 w-4" /></button>
             </div>
+            {tanya && <KonfirmasiKeranjang product={product} awal={qty} onClose={() => setTanya(false)} />}
             <button
-              onClick={() => { add(product.id, qty); navigate({ to: "/keranjang" }); }}
+              onClick={() => setTanya(true)}
               className="flex-1 border border-primary text-primary font-semibold py-3 rounded-xl text-sm"
             >
               + Keranjang
