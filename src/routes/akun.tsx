@@ -1,8 +1,10 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, User, Receipt, Heart, LogOut, Loader2, Package, Shield, Star, Settings, ChevronRight, Leaf } from "lucide-react";
+import { ArrowLeft, User, Receipt, Heart, LogOut, Loader2, Package, Shield, Star, Settings, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Pengaturan } from "@/components/Pengaturan";
 import { MobileShell } from "@/components/MobileShell";
+import { FotoProfil } from "@/components/FotoProfil";
+import { RincianPesanan } from "@/components/RincianPesanan";
 import { useAuth, signOut } from "@/lib/auth";
 import { useIsAdmin } from "@/lib/admin";
 import { useStore } from "@/lib/store";
@@ -20,6 +22,7 @@ interface OrderRow {
   id: string;
   order_no: string;
   total: number;
+  shipping_fee: number;
   status: string;
   created_at: string;
   payment_method?: string;
@@ -36,6 +39,7 @@ function AkunPage() {
   const navigate = useNavigate();
   const [atur, setAtur] = useState(false);
   const [semua, setSemua] = useState(false);
+  const [dibuka, setDibuka] = useState<string | null>(null);
   const keluar = async () => { await signOut(); setAtur(false); toast.success("Berhasil logout"); navigate({ to: "/" }); };
 
   const handleClaimAdmin = async () => {
@@ -109,7 +113,7 @@ function AkunPage() {
     );
   }
 
-  const tampil = semua ? orders : orders.slice(0, 3);
+  const tampil = semua ? orders : [];
   const pintasan = [
     { label: "Favorit", icon: Heart, warna: "text-rose-500", to: "/wishlist" as const, angka: wishCount },
     { label: "Ulasan", icon: Star, warna: "text-amber-600", to: "/ulasan" as const, angka: 0 },
@@ -128,13 +132,10 @@ function AkunPage() {
 
         <header className="px-5 pb-10 pt-8">
           <div className="flex items-center gap-3">
-            <div className="grid h-16 w-16 min-[380px]:h-[72px] min-[380px]:w-[72px] shrink-0 place-items-center rounded-full border-4 border-white bg-primary-soft text-2xl font-extrabold text-primary shadow-md">{initials}</div>
+            <FotoProfil userId={user.id} initials={initials} />
             <div className="min-w-0 flex-1 text-white [text-shadow:0_1px_6px_rgba(20,70,30,.55)]">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <h1 className="max-w-full truncate text-xl font-bold tracking-tight">{profile?.full_name ?? "Pengguna"}</h1>
-              <span className="inline-flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-0.5 text-[11px] font-semibold text-primary [text-shadow:none]">
-                <Leaf className="h-3 w-3" />Pelanggan Setia
-              </span>
               </div>
               <p className="truncate text-sm">{user.email}</p>
             </div>
@@ -163,9 +164,9 @@ function AkunPage() {
         <section className="px-4 pb-6 pt-7">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold tracking-tight">Pesanan saya</h2>
-            {orders.length > 3 && (
+            {orders.length > 0 && (
               <button type="button" onClick={() => setSemua(!semua)} className="flex shrink-0 items-center gap-0.5 py-1 text-sm font-semibold text-primary">
-                {semua ? "Ringkas" : `Lihat semua (${orders.length})`}
+                {semua ? "Sembunyikan" : `Lihat semua (${orders.length})`}
                 <ChevronRight className={`h-4 w-4 ${semua ? "-rotate-90" : ""}`} />
               </button>
             )}
@@ -179,7 +180,8 @@ function AkunPage() {
             {tampil.map((o) => {
               const belum = o.status === "paid" && o.payment_method === "cod" && !o.cash_received;
               return (
-                <li key={o.id} className="flex items-center gap-2.5 rounded-2xl border border-black/[.04] bg-white p-3 min-[380px]:gap-3 shadow-[0_4px_16px_-6px_rgba(20,40,20,.12)]">
+                <li key={o.id} className="rounded-2xl border border-black/[.04] bg-white p-3 shadow-[0_4px_16px_-6px_rgba(20,40,20,.12)]">
+                  <button type="button" aria-expanded={dibuka === o.id} onClick={() => setDibuka(dibuka === o.id ? null : o.id)} className="flex w-full items-center gap-2.5 text-left min-[380px]:gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-soft text-primary min-[380px]:h-12 min-[380px]:w-12"><Receipt className="h-6 w-6" /></span>
                   <div className="min-w-0 flex-1">
                     <p className="text-lg font-bold leading-tight">{rupiah(o.total)}</p>
@@ -189,6 +191,13 @@ function AkunPage() {
                   <span className={`max-w-[96px] shrink-0 rounded-full px-2.5 py-1.5 text-center text-[11px] font-semibold leading-snug ${belum ? "bg-amber-100 text-amber-800" : STATUS_STYLE[o.status] ?? "bg-muted text-foreground"}`}>
                     {o.status === "paid" && o.payment_method === "cod" ? (belum ? "COD – belum dibayar" : "Lunas (COD)") : STATUS_LABEL[o.status] ?? o.status}
                   </span>
+                  <ChevronRight className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${dibuka === o.id ? "rotate-90" : ""}`} />
+                  </button>
+                  {dibuka === o.id && (
+                    <div className="mt-3 border-t border-border pt-3">
+                      <RincianPesanan orderId={o.id} ongkir={o.shipping_fee} total={o.total} />
+                    </div>
+                  )}
                 </li>
               );
             })}

@@ -3,6 +3,7 @@ import { ArrowLeft, MapPin, Check, Shield, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MapPicker } from "@/components/MapPicker";
 import { MobileShell } from "@/components/MobileShell";
+import { SwipeToPay } from "@/components/SwipeToPay";
 import { DemoToggle, PaymentSheet, type DemoOutcome, type PayPhase } from "@/components/PaymentSheet";
 import { useCartDetails, useStore } from "@/lib/store";
 import { useShippingMap } from "@/lib/catalog";
@@ -288,13 +289,12 @@ function CheckoutPage() {
       <div className="fixed bottom-0 left-0 right-0 z-30">
         <div className="phone-shell !min-h-0 !mt-0 !mb-0 !shadow-none !border-0">
           <div className="bg-white border-t border-border p-3">
-            <button disabled={phase !== null || paid} onClick={handleBayar} className="w-full bg-primary text-primary-foreground font-bold py-3.5 rounded-xl flex items-center justify-between px-5 disabled:opacity-60">
-              <span className="text-left leading-tight">
-                <span className="block text-[15px]">{paid ? "Sudah Dibayar" : "Bayar Sekarang"}</span>
-                <span className="block text-xs font-normal opacity-90">Total: {rupiah(total)}</span>
-              </span>
-              <ChevronRight className="h-5 w-5" />
-            </button>
+            <SwipeToPay
+              label={paid ? "Sudah dibayar" : "Geser untuk bayar"}
+              detail={`Total: ${rupiah(total)}`}
+              disabled={phase !== null || paid}
+              onConfirm={handleBayar}
+            />
           </div>
         </div>
       </div>

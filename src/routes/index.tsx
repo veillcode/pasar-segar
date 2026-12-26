@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Menu, Search, ShoppingCart, Truck, Leaf, Tag, ChevronRight } from "lucide-react";
+import { MessageCircle, Search, ShoppingCart, Truck, Leaf, Tag, ChevronRight } from "lucide-react";
 import { MobileShell } from "@/components/MobileShell";
 import { ProductCard } from "@/components/ProductCard";
 import { CATEGORIES } from "@/lib/products";
@@ -26,7 +26,7 @@ function Index() {
     <MobileShell>
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border">
         <div className="flex items-center justify-between px-4 py-3">
-          <button className="p-1.5 -ml-1.5" aria-label="Menu"><Menu className="h-6 w-6" /></button>
+          <Link to="/chat" aria-label="Chat customer service" className="p-1.5 -ml-1.5"><MessageCircle className="h-6 w-6" /></Link>
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-primary-soft flex items-center justify-center text-lg">🧺</div>
             <div className="leading-tight">

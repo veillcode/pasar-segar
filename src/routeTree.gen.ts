@@ -11,8 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AdminChatRouteImport } from './routes/admin-chat'
 import { Route as AkunRouteImport } from './routes/akun'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as DetailPesananRouteImport } from './routes/detail-pesanan'
 import { Route as KategoriRouteImport } from './routes/kategori'
@@ -34,6 +36,11 @@ const AdminRoute = AdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminChatRoute = AdminChatRouteImport.update({
+  id: '/admin-chat',
+  path: '/admin-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AkunRoute = AkunRouteImport.update({
   id: '/akun',
   path: '/akun',
@@ -42,6 +49,11 @@ const AkunRoute = AkunRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -98,8 +110,10 @@ const ProdukSlugRoute = ProdukSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-chat': typeof AdminChatRoute
   '/akun': typeof AkunRoute
   '/auth': typeof AuthRoute
+  '/chat': typeof ChatRoute
   '/checkout': typeof CheckoutRoute
   '/detail-pesanan': typeof DetailPesananRoute
   '/kategori': typeof KategoriRoute
@@ -114,8 +128,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-chat': typeof AdminChatRoute
   '/akun': typeof AkunRoute
   '/auth': typeof AuthRoute
+  '/chat': typeof ChatRoute
   '/checkout': typeof CheckoutRoute
   '/detail-pesanan': typeof DetailPesananRoute
   '/kategori': typeof KategoriRoute
@@ -131,8 +147,10 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin-chat': typeof AdminChatRoute
   '/akun': typeof AkunRoute
   '/auth': typeof AuthRoute
+  '/chat': typeof ChatRoute
   '/checkout': typeof CheckoutRoute
   '/detail-pesanan': typeof DetailPesananRoute
   '/kategori': typeof KategoriRoute
@@ -149,8 +167,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/admin-chat'
     | '/akun'
     | '/auth'
+    | '/chat'
     | '/checkout'
     | '/detail-pesanan'
     | '/kategori'
@@ -165,8 +185,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/admin-chat'
     | '/akun'
     | '/auth'
+    | '/chat'
     | '/checkout'
     | '/detail-pesanan'
     | '/kategori'
@@ -181,8 +203,10 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/admin-chat'
     | '/akun'
     | '/auth'
+    | '/chat'
     | '/checkout'
     | '/detail-pesanan'
     | '/kategori'
@@ -198,8 +222,10 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
+  AdminChatRoute: typeof AdminChatRoute
   AkunRoute: typeof AkunRoute
   AuthRoute: typeof AuthRoute
+  ChatRoute: typeof ChatRoute
   CheckoutRoute: typeof CheckoutRoute
   DetailPesananRoute: typeof DetailPesananRoute
   KategoriRoute: typeof KategoriRoute
@@ -228,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin-chat': {
+      id: '/admin-chat'
+      path: '/admin-chat'
+      fullPath: '/admin-chat'
+      preLoaderRoute: typeof AdminChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/akun': {
       id: '/akun'
       path: '/akun'
@@ -240,6 +273,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -318,8 +358,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
+  AdminChatRoute: AdminChatRoute,
   AkunRoute: AkunRoute,
   AuthRoute: AuthRoute,
+  ChatRoute: ChatRoute,
   CheckoutRoute: CheckoutRoute,
   DetailPesananRoute: DetailPesananRoute,
   KategoriRoute: KategoriRoute,

@@ -43,7 +43,7 @@ class Query implements PromiseLike<Result> {
 
     if (this.action === "insert") {
       out = ([] as Row[]).concat(this.payload).map((r) => ({
-        id: crypto.randomUUID(),
+        id: crypto.randomUUID?.() ?? String(Date.now() + Math.random()),
         created_at: new Date().toISOString(),
         ...(this.table === "orders" ? { order_no: generateOrderId() } : {}),
         ...r,

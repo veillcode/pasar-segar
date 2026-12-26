@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2, Save, Truck, Tag, Plus, Trash2, X, ImagePlus, ClipboardList } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Truck, Tag, Plus, Trash2, X, ImagePlus, ClipboardList, LogOut } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { MobileShell } from "@/components/MobileShell";
@@ -51,7 +51,18 @@ function AdminPage() {
         <div className="flex items-center gap-2 px-4 py-3">
           <Link to="/akun" className="p-1.5 -ml-1.5"><ArrowLeft className="h-5 w-5" /></Link>
           <h1 className="flex-1 text-center font-semibold text-base">Admin Panel</h1>
-          <div className="w-7" />
+          <button
+            type="button"
+            onClick={async () => {
+              if (!window.confirm("Keluar dari admin?")) return;
+              const { error } = await supabase.from("user_roles").delete().eq("user_id", user.id).eq("role", "admin");
+              if (error) { toast.error(error.message); return; }
+              window.location.assign("/akun");
+            }}
+            className="flex items-center gap-1 rounded-full bg-secondary/10 px-3 py-1.5 text-xs font-bold text-secondary"
+          >
+            <LogOut className="h-3.5 w-3.5" />Keluar
+          </button>
         </div>
         <div className="flex gap-2 px-4 pb-3">
           <button onClick={() => setTab("produk")} className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-semibold transition-colors ${tab === "produk" ? "text-primary-foreground" : "bg-white border border-border text-foreground"}`}>
