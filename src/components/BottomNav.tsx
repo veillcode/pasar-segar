@@ -32,7 +32,7 @@ export function BottomNav() {
   }, [user, pathname]);
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-[calc(100%-16px)] max-w-[400px] bg-background">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-[calc(100%-16px)] max-w-[400px] border-t border-black/5 bg-white pb-[env(safe-area-inset-bottom)]">
       <ul className="grid grid-cols-4 w-full mx-auto">
         {tabs.map((t) => {
           const active = t.to === "/" ? pathname === "/" : pathname.startsWith(t.to);

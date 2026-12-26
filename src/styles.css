@@ -167,3 +167,13 @@ html { scrollbar-gutter: stable; }
 /* Onboarding ringan: slide yang belum tampil diam, semua diam saat digeser */
 .onb-next * { animation: none !important; }
 .onb-moving * { animation-play-state: paused !important; }
+
+/* Header halaman Akun: warna menyebar organik, lalu larut ke putih */
+.akun-latar {
+  background:
+    radial-gradient(ellipse 85% 70% at 0% 0%, rgba(62, 128, 62, 0.95), transparent 75%),
+    radial-gradient(ellipse 70% 45% at 45% 22%, rgba(128, 170, 112, 0.7), transparent 72%),
+    radial-gradient(ellipse 75% 55% at 100% 8%, rgba(184, 221, 190, 0.85), transparent 72%),
+    radial-gradient(ellipse 60% 35% at 8% 58%, rgba(132, 184, 132, 0.45), transparent 72%),
+    linear-gradient(180deg, #78aa70 0%, #a5c99c 28%, #d3e7cf 52%, #eef6ec 72%, #fff 94%);
+}
