@@ -124,7 +124,7 @@ function AkunPage() {
         {/* latar header: lapisan gradasi yang memudar ke putih */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-80 overflow-hidden">
           <div className="akun-latar absolute inset-0" />
-          <img src={sayur} alt="" className="absolute -right-7 -top-3 w-[58%] max-w-[250px]" />
+          <img src={sayur} alt="" className="absolute -right-7 -top-3 w-[58%] max-w-[250px] opacity-90 [mask-image:radial-gradient(115%_115%_at_100%_0%,#000_35%,rgba(0,0,0,.55)_60%,transparent_86%)]" />
         </div>
 
         <header className="px-5 pb-10 pt-8">
