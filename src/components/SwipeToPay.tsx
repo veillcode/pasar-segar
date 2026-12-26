@@ -67,7 +67,7 @@ export function SwipeToPay({ label, detail, disabled = false, onConfirm }: Props
   const ease = dragging ? "" : "transition-all duration-300 motion-reduce:transition-none";
 
   return (
-    <div ref={track} style={{ containerType: "inline-size", height: KNOB + PAD * 2 }} className="relative w-full overflow-hidden rounded-full bg-primary-soft select-none">
+    <div ref={track} style={{ containerType: "inline-size", height: KNOB + PAD * 2 }} className="relative mx-auto w-full max-w-[280px] overflow-hidden rounded-full bg-primary-soft select-none">
       <div className={`absolute inset-y-0 left-0 rounded-full bg-primary ${ease}`} style={{ width: `calc(${shift} + ${KNOB + PAD * 2}px)` }} />
       <div
         aria-hidden

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2, Save, Truck, Tag, Plus, Trash2, X, ImagePlus, ClipboardList, LogOut } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Truck, Tag, Plus, Trash2, X, ImagePlus, ClipboardList, LogOut, MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { MobileShell } from "@/components/MobileShell";
@@ -64,6 +64,9 @@ function AdminPage() {
             <LogOut className="h-3.5 w-3.5" />Keluar
           </button>
         </div>
+        <Link to="/admin-chat" className="mx-4 mb-2 flex items-center justify-center gap-1.5 rounded-xl bg-primary-soft py-2 text-sm font-semibold text-primary">
+          <MessageCircle className="h-4 w-4" />Balas chat customer
+        </Link>
         <div className="flex gap-2 px-4 pb-3">
           <button onClick={() => setTab("produk")} className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-semibold transition-colors ${tab === "produk" ? "text-primary-foreground" : "bg-white border border-border text-foreground"}`}>
             {tab === "produk" && (
