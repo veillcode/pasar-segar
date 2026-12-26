@@ -171,9 +171,8 @@ html { scrollbar-gutter: stable; }
 /* Header halaman Akun: warna menyebar organik, lalu larut ke putih */
 .akun-latar {
   background:
-    radial-gradient(ellipse 85% 70% at 0% 0%, rgba(62, 128, 62, 0.95), transparent 75%),
-    radial-gradient(ellipse 70% 45% at 45% 22%, rgba(128, 170, 112, 0.7), transparent 72%),
-    radial-gradient(ellipse 75% 55% at 100% 8%, rgba(184, 221, 190, 0.85), transparent 72%),
-    radial-gradient(ellipse 60% 35% at 8% 58%, rgba(132, 184, 132, 0.45), transparent 72%),
-    linear-gradient(180deg, #78aa70 0%, #a5c99c 28%, #d3e7cf 52%, #eef6ec 72%, #fff 94%);
+    radial-gradient(ellipse 90% 70% at 0% 0%, rgba(52, 116, 54, 0.98), transparent 76%),
+    radial-gradient(ellipse 70% 45% at 48% 8%, rgba(98, 150, 88, 0.75), transparent 72%),
+    radial-gradient(ellipse 75% 55% at 100% 0%, rgba(160, 208, 168, 0.85), transparent 72%),
+    linear-gradient(180deg, #5f9a5a 0%, #86b47e 28%, #c3ddbd 52%, #ecf5ea 72%, #fff 90%);
 }
