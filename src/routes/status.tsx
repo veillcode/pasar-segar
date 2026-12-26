@@ -59,7 +59,7 @@ function StatusPage() {
           <div className="flex justify-between"><span className="text-muted-foreground">Total Pembayaran</span><span className="text-primary font-bold">{rupiah(total)}</span></div>
           <div className="flex justify-between"><span className="text-muted-foreground">Waktu Pembayaran</span><span>{formatDateTimeWIB(now)}</span></div>
           <div className="flex justify-between items-center"><span className="text-muted-foreground">Order ID</span><span className="font-semibold flex items-center gap-1">{orderId} <Copy className="h-3.5 w-3.5 text-muted-foreground" /></span></div>
-          <div className="flex justify-between items-center"><span className="text-muted-foreground">Status</span><span className="text-xs font-bold text-primary bg-primary-soft px-2.5 py-1 rounded-md">Lunas</span></div>
+          <div className="flex justify-between items-center"><span className="text-muted-foreground">Status</span><span className="text-xs font-bold text-primary bg-primary-soft px-2.5 py-1 rounded-md">{useStore.getState().paymentMethod === "cod" ? "Bayar di tempat" : "Lunas"}</span></div>
         </div>
       </div>
 

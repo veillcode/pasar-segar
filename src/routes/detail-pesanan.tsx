@@ -74,7 +74,7 @@ function DetailPage() {
           <div className="flex items-center gap-3 rounded-2xl bg-primary p-4 text-primary-foreground">
             <Ikon className="h-9 w-9 shrink-0" />
             <div>
-              <p className="font-bold">{cod ? "Bayar di tempat" : lunas ? "Pembayaran berhasil" : "Menunggu pembayaran"}</p>
+              <p className="font-bold">{cod ? (o.cash_received ? "Sudah dibayar (COD)" : "Bayar di tempat") : lunas ? "Pembayaran berhasil" : "Menunggu pembayaran"}</p>
               <p className="text-xs opacity-80">{formatDateTimeWIB(new Date(o.created_at))}</p>
             </div>
           </div>

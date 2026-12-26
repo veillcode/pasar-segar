@@ -554,6 +554,13 @@ function PesananAdmin() {
     toast.success("Pesanan dihapus");
   };
 
+  const tandaiUang = async (id: string, cash_received: boolean) => {
+    const { error } = await supabase.from("orders").update({ cash_received }).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    setOrders((list) => list?.map((o) => (o.id === id ? { ...o, cash_received } : o)) ?? null);
+    toast.success(cash_received ? "Uang COD diterima" : "Tanda dibatalkan");
+  };
+
   if (!orders) return <div className="flex justify-center pt-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
 
   return (
@@ -572,6 +579,16 @@ function PesananAdmin() {
             <iframe title={`Peta ${o.order_no}`} src={`https://www.google.com/maps?q=${encodeURIComponent(o.location ? `${o.location.lat},${o.location.lng}` : o.address ?? "")}&z=16&output=embed`}
               loading="lazy" referrerPolicy="no-referrer" className="!mt-2 h-44 w-full rounded-xl border border-border" />
           </div>
+          {o.payment_method === "cod" ? (
+            <div className={`flex items-center justify-between gap-2 rounded-xl p-2.5 text-xs font-bold ${o.cash_received ? "bg-primary-soft text-primary" : "bg-accent/15"}`}>
+              <span>{o.cash_received ? `COD – lunas ${rupiah(Number(o.total))}` : `COD – tagih ${rupiah(Number(o.total))}`}</span>
+              <button type="button" onClick={() => tandaiUang(o.id, !o.cash_received)} className="rounded-lg border border-border bg-white px-3 py-1.5 text-foreground">
+                {o.cash_received ? "Batalkan tanda" : "Uang diterima"}
+              </button>
+            </div>
+          ) : (
+            <p className="text-xs font-bold uppercase text-primary">{o.payment_method} – lunas</p>
+          )}
           <div className="grid grid-cols-4 gap-1.5">
             {TAHAP.map((label, i) => (
               <button key={label} type="button" aria-pressed={o.tahap === i} onClick={() => ubah(o.id, i)}
