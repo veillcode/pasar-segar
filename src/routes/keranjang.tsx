@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Minus, Plus, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
+import { useState } from "react";
 import { MobileShell } from "@/components/MobileShell";
 import { useCartDetails, useStore } from "@/lib/store";
 import { useShippingMap } from "@/lib/catalog";
@@ -12,17 +13,20 @@ export const Route = createFileRoute("/keranjang")({
 });
 
 function KeranjangPage() {
-  const { items, subtotal, count } = useCartDetails(false);
+  const { items } = useCartDetails(false);
+  // yang disimpan yang TIDAK diceklis, jadi barang baru otomatis terceklis
+  const [lepas, setLepas] = useState<string[]>([]);
+  const dipilih = items.filter((i) => !lepas.includes(i.productId));
+  const subtotal = dipilih.reduce((a, i) => a + i.lineTotal, 0);
+  const count = dipilih.reduce((a, i) => a + i.qty, 0);
+  const semua = items.length > 0 && dipilih.length === items.length;
   const setQty = useStore((s) => s.setQty);
   const remove = useStore((s) => s.remove);
   const checkoutCart = useStore((s) => s.checkoutCart);
   const shipping = useStore((s) => s.shippingMethod);
   const shippingMap = useShippingMap();
-  const ongkir = shippingMap[shipping]?.price ?? 0;
+  const ongkir = dipilih.length ? shippingMap[shipping]?.price ?? 0 : 0;
   const total = subtotal + ongkir;
-  const targetFree = 100000;
-  const progress = Math.min(100, (subtotal / targetFree) * 100);
-  const remaining = Math.max(0, targetFree - subtotal);
 
   return (
     <MobileShell>
@@ -44,24 +48,10 @@ function KeranjangPage() {
       ) : (
         <>
           <div className="px-4 pt-3">
-            <div className="bg-primary-soft rounded-2xl p-3">
-              <p className="text-sm font-semibold text-foreground">
-                {remaining === 0 ? "🎉 Selamat! Kamu dapat gratis ongkir" : "Yay! Ongkir kamu gratis 🎉"}
-              </p>
-              {remaining > 0 && (
-                <p className="text-xs text-muted-foreground mt-0.5">Belanja lagi {rupiah(remaining)} untuk gratis ongkir</p>
-              )}
-              <div className="mt-2 flex items-center gap-2">
-                <div className="flex-1 h-1.5 bg-white rounded-full overflow-hidden">
-                  <div className="h-full bg-primary rounded-full transition-all duration-300 ease-out" style={{ width: `${progress}%` }} />
-                </div>
-                <span className="text-[10px] text-muted-foreground">{rupiah(targetFree)}</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="px-4 pt-3">
-            <p className="text-sm font-semibold mb-2">Produk ({count})</p>
+            <label className="mb-2 flex items-center gap-2 text-sm font-semibold">
+              <input type="checkbox" className="h-4 w-4 accent-primary" checked={semua} onChange={() => setLepas(semua ? items.map((i) => i.productId) : [])} />
+              Pilih semua ({dipilih.length}/{items.length})
+            </label>
             <div className="space-y-2.5">
               <AnimatePresence initial={false}>
               {items.map((i) => (
@@ -74,6 +64,9 @@ function KeranjangPage() {
                   transition={{ duration: 0.18, ease: "easeOut" }}
                   className="bg-white rounded-2xl border border-border p-3 flex gap-3"
                 >
+                  <input type="checkbox" aria-label={`Pilih ${i.product.name}`} className="h-4 w-4 shrink-0 self-center accent-primary"
+                    checked={!lepas.includes(i.productId)}
+                    onChange={() => setLepas((l) => l.includes(i.productId) ? l.filter((x) => x !== i.productId) : [...l, i.productId])} />
                   <img src={i.product.image} alt={i.product.name} className="w-16 h-16 rounded-xl object-cover bg-muted" loading="lazy" />
                   <div className="flex-1 min-w-0">
                     <div className="flex justify-between gap-2">
@@ -109,7 +102,7 @@ function KeranjangPage() {
           </div>
 
           <div className="sticky bottom-0 bg-background pt-3 px-4 pb-3 mt-auto">
-            <Link to="/checkout" onClick={checkoutCart} className="block w-full bg-primary text-primary-foreground text-center font-semibold py-3.5 rounded-xl">
+            <Link to="/checkout" disabled={!dipilih.length} onClick={() => checkoutCart(dipilih.map((i) => i.productId))} className="aria-disabled:pointer-events-none aria-disabled:opacity-40 block w-full bg-primary text-primary-foreground text-center font-semibold py-3.5 rounded-xl">
               Checkout ({count})
             </Link>
           </div>

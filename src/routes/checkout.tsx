@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, MapPin, Check, Shield, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { MapPicker } from "@/components/MapPicker";
 import { MobileShell } from "@/components/MobileShell";
 import { DemoToggle, PaymentSheet, type DemoOutcome, type PayPhase } from "@/components/PaymentSheet";
 import { useCartDetails, useStore } from "@/lib/store";
@@ -57,6 +58,23 @@ function CheckoutPage() {
   }, []);
   const shippingMap = useShippingMap();
 
+  // data penerima disimpan per akun supaya tidak perlu diketik ulang
+  const [penerima, setPenerima] = useState<{ nama: string; hp: string; alamat: string; patokan?: string; titik?: { lat: number; lng: number } }>({ nama: "", hp: "", alamat: "" });
+  const kunciPenerima = `penerima:${user?.id ?? "tamu"}`;
+  useEffect(() => {
+    try {
+      const simpan = JSON.parse(localStorage.getItem(kunciPenerima) ?? "null");
+      if (simpan) setPenerima(simpan);
+    } catch { /* abaikan */ }
+  }, [kunciPenerima]);
+  const ubahPenerima = (patch: Partial<typeof penerima>) => {
+    setPenerima((lama) => {
+      const baru = { ...lama, ...patch };
+      try { localStorage.setItem(kunciPenerima, JSON.stringify(baru)); } catch { /* abaikan */ }
+      return baru;
+    });
+  };
+
   const ongkir = frozen?.ongkir ?? shippingMap[shipping]?.price ?? 0;
   const total = subtotal + ongkir;
 
@@ -67,15 +85,23 @@ function CheckoutPage() {
       return;
     }
     if (busy.current || paid) return;
+    if (!penerima.nama.trim() || !penerima.alamat.trim() || !/^\+?\d{9,15}$/.test(penerima.hp.replace(/[\s-]/g, ""))) {
+      toast.error("Lengkapi nama, nomor HP, dan alamat dulu");
+      return;
+    }
     busy.current = true;
     setFrozen({ ...(frozen ?? cart), ongkir });
-    setPhase("loading");
+    // QRIS: langsung ke halaman scan, proses pembayaran dilakukan di sana
+    const qris = payment !== "cod"; // semua non-COD punya halaman bayar sendiri
+    if (!qris) setPhase("loading");
     try {
-      await new Promise((r) => setTimeout(r, 2000)); // simulasi proses
-      if (!alive.current) return; // halaman sudah ditinggalkan: batal
-      if (outcome === "failed") {
-        setPhase("failed");
-        return;
+      if (!qris) {
+        await new Promise((r) => setTimeout(r, 2000)); // simulasi proses
+        if (!alive.current) return; // halaman sudah ditinggalkan: batal
+        if (outcome === "failed") {
+          setPhase("failed");
+          return;
+        }
       }
       const { data: order, error } = await supabase
         .from("orders")
@@ -87,9 +113,12 @@ function CheckoutPage() {
           shipping_method: shipping,
           payment_method: payment,
           status: "pending",
-          recipient_name: "Rumah",
-          recipient_phone: "62812xxxxxx",
-          address: "Jl. Melati No.15, Depok, Jawa Barat",
+          recipient_name: penerima.nama.trim(),
+          recipient_phone: penerima.hp.trim(),
+          address: penerima.alamat.trim(),
+          email: user.email,
+          landmark: penerima.patokan?.trim() ?? "",
+          location: penerima.titik ?? null,
         })
         .select("id, order_no")
         .single();
@@ -111,7 +140,13 @@ function CheckoutPage() {
       const snap = items.map((i) => ({ productId: i.productId, qty: i.qty }));
       setLastOrder(order.order_no, total, snap, user.id);
 
-      await supabase.from("orders").update({ status: "paid" }).eq("id", order.id);
+      // QRIS punya halaman bayar sendiri: status tetap pending sampai dikonfirmasi di sana
+      if (qris) {
+        navigate({ to: "/pembayaran/qris", replace: true });
+        return;
+      }
+
+      await supabase.from("orders").update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", order.id);
       clear();
       setPaid(true);
       setPhase("success");
@@ -157,14 +192,13 @@ function CheckoutPage() {
 
       <div className="px-4 pt-4">
         <div className="bg-white rounded-2xl border border-border p-4">
-          <div className="flex items-center justify-between mb-2">
-            <p className="text-sm font-semibold flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />Alamat Pengiriman</p>
-            <button className="text-xs font-semibold text-primary">Ubah</button>
-          </div>
-          <div className="bg-muted/60 rounded-xl p-3">
-            <span className="font-semibold text-sm">Rumah</span>
-            <p className="text-sm text-foreground mt-0.5">Jl. Melati No.15, Depok, Jawa Barat</p>
-            <p className="text-xs text-muted-foreground">62812xxxxxx</p>
+          <p className="mb-2 text-sm font-semibold flex items-center gap-2"><MapPin className="h-4 w-4 text-primary" />Alamat Pengiriman</p>
+          <div className="space-y-2">
+            <input aria-label="Nama penerima" placeholder="Nama penerima" autoComplete="name" value={penerima.nama} onChange={(e) => ubahPenerima({ nama: e.target.value })} className="w-full rounded-xl border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+            <input aria-label="Nomor HP" placeholder="Nomor HP" type="tel" autoComplete="tel" value={penerima.hp} onChange={(e) => ubahPenerima({ hp: e.target.value })} className="w-full rounded-xl border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+            <textarea aria-label="Alamat lengkap" placeholder="Alamat lengkap (jalan, nomor, kecamatan, kota)" rows={3} autoComplete="street-address" value={penerima.alamat} onChange={(e) => ubahPenerima({ alamat: e.target.value })} className="w-full rounded-xl border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+            <input aria-label="Patokan" placeholder="Patokan (mis. pagar hijau, sebelah masjid)" value={penerima.patokan ?? ""} onChange={(e) => ubahPenerima({ patokan: e.target.value })} className="w-full rounded-xl border border-border px-3 py-2 text-sm outline-none focus:border-primary" />
+            <MapPicker value={penerima.titik} onChange={(titik) => ubahPenerima({ titik })} />
           </div>
         </div>
       </div>

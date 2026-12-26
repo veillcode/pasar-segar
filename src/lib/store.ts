@@ -16,6 +16,7 @@ export interface DeliveryCoordinates {
 interface State {
   items: CartItem[];
   checkoutItems: CartItem[] | null;
+  buyNow: boolean;
   wishlist: string[];
   deliveryAddress: string;
   deliveryLandmark: string;
@@ -28,7 +29,7 @@ interface State {
   lastOrderItems?: CartItem[];
   add: (id: string, qty?: number) => void;
   selectForCheckout: (id: string, qty?: number) => void;
-  checkoutCart: () => void;
+  checkoutCart: (ids?: string[]) => void;
   remove: (id: string) => void;
   setQty: (id: string, qty: number) => void;
   clear: () => void;
@@ -46,6 +47,7 @@ export const useStore = create<State>()(
     (set) => ({
       items: [],
       checkoutItems: null,
+      buyNow: false,
       wishlist: [],
       deliveryAddress: "Jl. Melati No.15, Depok, Jawa Barat",
       deliveryLandmark: "",
@@ -60,8 +62,8 @@ export const useStore = create<State>()(
           }
           return { items: [...s.items, { productId: id, qty }] };
         }),
-      selectForCheckout: (id, qty = 1) => set({ checkoutItems: [{ productId: id, qty }] }),
-      checkoutCart: () => set({ checkoutItems: null }),
+      selectForCheckout: (id, qty = 1) => set({ checkoutItems: [{ productId: id, qty }], buyNow: true }),
+      checkoutCart: (ids) => set((s) => ({ checkoutItems: ids ? s.items.filter((i) => ids.includes(i.productId)) : null, buyNow: false })),
       remove: (id) => set((s) => ({ items: s.items.filter((i) => i.productId !== id) })),
       setQty: (id, qty) =>
         set((s) => ({
@@ -69,7 +71,12 @@ export const useStore = create<State>()(
             ? s.items.filter((i) => i.productId !== id)
             : s.items.map((i) => i.productId === id ? { ...i, qty } : i),
         })),
-      clear: () => set({ items: [], checkoutItems: null }),
+      // setelah bayar: hapus hanya barang yang dibeli; "beli langsung" tidak menyentuh keranjang
+      clear: () => set((s) => ({
+        items: s.buyNow ? s.items : s.checkoutItems ? s.items.filter((i) => !s.checkoutItems!.some((c) => c.productId === i.productId)) : [],
+        checkoutItems: null,
+        buyNow: false,
+      })),
       toggleWish: (id) =>
         set((s) => ({
           wishlist: s.wishlist.includes(id)

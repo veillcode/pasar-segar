@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
-import { ArrowLeft, Loader2, Save, Truck, Tag, Plus, Trash2, X, ImagePlus } from "lucide-react";
+import { ArrowLeft, Loader2, Save, Truck, Tag, Plus, Trash2, X, ImagePlus, ClipboardList } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { MobileShell } from "@/components/MobileShell";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/admin")({
 function AdminPage() {
   const { user, loading } = useAuth();
   const { isAdmin, checking } = useIsAdmin();
-  const [tab, setTab] = useState<"produk" | "ongkir">("produk");
+  const [tab, setTab] = useState<"produk" | "ongkir" | "pesanan">("produk");
   const load = useCatalog((s) => s.load);
 
   useEffect(() => { load(); }, [load]);
@@ -76,11 +76,22 @@ function AdminPage() {
             <Truck className="relative z-10 h-4 w-4" />
             <span className="relative z-10">Ongkir</span>
           </button>
+          <button onClick={() => setTab("pesanan")} className={`relative flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-sm font-semibold transition-colors ${tab === "pesanan" ? "text-primary-foreground" : "bg-white border border-border text-foreground"}`}>
+            {tab === "pesanan" && (
+              <motion.span
+                layoutId="admin-tab-pill"
+                className="absolute inset-0 rounded-xl bg-primary"
+                transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              />
+            )}
+            <ClipboardList className="relative z-10 h-4 w-4" />
+            <span className="relative z-10">Pesanan</span>
+          </button>
         </div>
       </header>
 
       <div key={tab} className="rise">
-        {tab === "produk" ? <ProdukAdmin /> : <OngkirAdmin />}
+        {tab === "produk" ? <ProdukAdmin /> : tab === "ongkir" ? <OngkirAdmin /> : <PesananAdmin />}
       </div>
     </MobileShell>
   );
@@ -481,6 +492,120 @@ function OngkirAdmin() {
             {savingKey === r.key ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
             Simpan
           </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const TAHAP = ["Diterima", "Dikemas", "Diantar", "Sampai"];
+
+// foto dikecilkan supaya muat di penyimpanan browser
+async function kecilkanFoto(file: File): Promise<string> {
+  const img = await createImageBitmap(file);
+  const skala = Math.min(1, 640 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * skala);
+  c.height = Math.round(img.height * skala);
+  c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.7);
+}
+
+function PesananAdmin() {
+  const [orders, setOrders] = useState<any[] | null>(null);
+  const [hapusId, setHapusId] = useState("");
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase.from("orders").select("*").eq("status", "paid").order("created_at", { ascending: false });
+      setOrders(await Promise.all((data ?? []).map(async (o: any) => {
+        const { data: items } = await supabase.from("order_items").select("*").eq("order_id", o.id);
+        const { data: profil } = await supabase.from("profiles").select("full_name").eq("id", o.user_id).maybeSingle();
+        return { ...o, items: items ?? [], pemesan: profil?.full_name || o.email || String(o.user_id).replace("local-", "") };
+      })));
+    })();
+  }, []);
+
+  // tahap null = otomatis mengikuti jam pesan
+  const ubah = async (id: string, tahap: number | null) => {
+    const { error } = await supabase.from("orders").update({ tahap }).eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    setOrders((list) => list?.map((o) => (o.id === id ? { ...o, tahap } : o)) ?? null);
+    toast.success("Status tersimpan");
+  };
+
+  const simpanFoto = async (id: string, file?: File | null) => {
+    try {
+      const proof_photo = file ? await kecilkanFoto(file) : null;
+      const { error } = await supabase.from("orders").update({ proof_photo }).eq("id", id);
+      if (error) throw error;
+      setOrders((list) => list?.map((o) => (o.id === id ? { ...o, proof_photo } : o)) ?? null);
+      toast.success(file ? "Foto tersimpan" : "Foto dihapus");
+    } catch {
+      toast.error("Foto gagal disimpan (file tidak didukung atau penyimpanan penuh)");
+    }
+  };
+
+  const hapus = async (id: string) => {
+    const { error } = await supabase.from("orders").delete().eq("id", id);
+    if (error) { toast.error(error.message); return; }
+    await supabase.from("order_items").delete().eq("order_id", id);
+    setOrders((list) => list?.filter((o) => o.id !== id) ?? null);
+    toast.success("Pesanan dihapus");
+  };
+
+  if (!orders) return <div className="flex justify-center pt-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
+
+  return (
+    <div className="px-4 py-4 space-y-3">
+      <p className="text-xs text-muted-foreground">{orders.length ? "Atur status tiap pesanan." : "Belum ada pesanan."}</p>
+      {orders.map((o) => (
+        <div key={o.id} className="bg-white rounded-2xl border border-border p-3 space-y-2">
+          <p className="font-semibold text-sm">{o.items.map((i: any) => `${i.qty}× ${i.product_name}`).join(", ")}</p>
+          <p className="text-[11px] text-muted-foreground">{o.order_no} · {new Date(o.created_at).toLocaleString("id-ID")} · {rupiah(Number(o.total))}</p>
+          <div className="rounded-xl bg-muted/60 p-3 text-xs space-y-0.5">
+            <p className="font-semibold text-sm">Pemesan: {o.pemesan}</p>
+            <p className="font-semibold">Penerima: {o.recipient_name} · {o.recipient_phone}</p>
+            {o.email && <p className="text-muted-foreground">{o.email}</p>}
+            <p>{o.address}</p>
+            {o.landmark && <p>Patokan: {o.landmark}</p>}
+            <iframe title={`Peta ${o.order_no}`} src={`https://www.google.com/maps?q=${encodeURIComponent(o.location ? `${o.location.lat},${o.location.lng}` : o.address ?? "")}&z=16&output=embed`}
+              loading="lazy" referrerPolicy="no-referrer" className="!mt-2 h-44 w-full rounded-xl border border-border" />
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {TAHAP.map((label, i) => (
+              <button key={label} type="button" aria-pressed={o.tahap === i} onClick={() => ubah(o.id, i)}
+                className={`rounded-lg border py-2 text-[11px] font-semibold ${o.tahap === i ? "border-primary bg-primary text-primary-foreground" : "border-border bg-white"}`}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {(o.tahap === 3 || o.proof_photo) && (
+            <div className="space-y-1.5">
+              {o.proof_photo && <img src={o.proof_photo} alt="Bukti pengiriman" className="max-h-48 w-full rounded-xl object-cover" />}
+              <div className="flex gap-3 text-[11px] font-semibold">
+                <label className="cursor-pointer text-primary">
+                  {o.proof_photo ? "Ganti foto" : "Tambah foto bukti (opsional)"}
+                  <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) simpanFoto(o.id, f); }} />
+                </label>
+                {o.proof_photo && <button type="button" onClick={() => simpanFoto(o.id, null)} className="text-secondary">Hapus foto</button>}
+              </div>
+            </div>
+          )}
+          {hapusId === o.id ? (
+            <div className="flex items-center gap-2 border-t border-border pt-2 text-xs">
+              <span className="flex-1 font-semibold">Hapus permanen?</span>
+              <button type="button" onClick={() => setHapusId("")} className="rounded-lg border border-border px-3 py-2 font-semibold">Tidak</button>
+              <button type="button" onClick={() => hapus(o.id)} className="rounded-lg bg-secondary px-3 py-2 font-bold text-white">Ya, hapus</button>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setHapusId(o.id)} className="flex w-full items-center justify-center gap-1 rounded-lg border border-secondary py-2 text-xs font-bold text-secondary">
+              <Trash2 className="h-3.5 w-3.5" />Hapus pesanan
+            </button>
+          )}
+          {o.tahap != null && (
+            <button type="button" onClick={() => ubah(o.id, null)} className="text-[11px] font-semibold text-primary">Kembali ke otomatis</button>
+          )}
         </div>
       ))}
     </div>

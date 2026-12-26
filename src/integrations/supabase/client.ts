@@ -17,7 +17,7 @@ const write = (key: string, value: unknown) => localStorage.setItem("mock:" + ke
 
 class Query implements PromiseLike<Result> {
   private filters: [string, unknown][] = [];
-  private action: "select" | "insert" | "update" | "upsert" = "select";
+  private action: "select" | "insert" | "update" | "upsert" | "delete" = "select";
   private payload: any;
   private max = Infinity;
   private one = false;
@@ -29,6 +29,7 @@ class Query implements PromiseLike<Result> {
   insert(rows: Row | Row[]) { this.action = "insert"; this.payload = rows; return this; }
   update(values: Row) { this.action = "update"; this.payload = values; return this; }
   upsert(row: Row, _options?: unknown) { this.action = "upsert"; this.payload = row; return this; }
+  delete() { this.action = "delete"; return this; }
   eq(column: string, value: unknown) { this.filters.push([column, value]); return this; }
   order(_column: string, options?: { ascending?: boolean }) { this.newestFirst = options?.ascending === false; return this; }
   limit(n: number) { this.max = n; return this; }
@@ -50,6 +51,8 @@ class Query implements PromiseLike<Result> {
       write(this.table, [...rows, ...out]);
     } else if (this.action === "update") {
       write(this.table, rows.map((r) => (match(r) ? { ...r, ...this.payload } : r)));
+    } else if (this.action === "delete") {
+      if (this.filters.length) write(this.table, rows.filter((r) => !match(r))); // tanpa filter tidak menghapus apa pun
     } else if (this.action === "upsert") {
       rows = rows.filter((r) => r.product_id !== this.payload.product_id);
       write(this.table, [...rows, this.payload]);
