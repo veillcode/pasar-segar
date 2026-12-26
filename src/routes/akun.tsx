@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, User, Receipt, Heart, LogOut, ChevronRight, Loader2, Package, Shield, Star } from "lucide-react";
+import { ArrowLeft, User, Receipt, Heart, LogOut, ChevronRight, Loader2, Package, Shield, Star, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Pengaturan } from "@/components/Pengaturan";
 import { MobileShell } from "@/components/MobileShell";
 import { useAuth, signOut } from "@/lib/auth";
 import { useIsAdmin } from "@/lib/admin";
@@ -32,6 +33,8 @@ function AkunPage() {
   const [profile, setProfile] = useState<{ full_name: string | null } | null>(null);
   const [claiming, setClaiming] = useState(false);
   const navigate = useNavigate();
+  const [atur, setAtur] = useState(false);
+  const keluar = async () => { await signOut(); setAtur(false); toast.success("Berhasil logout"); navigate({ to: "/" }); };
 
   const handleClaimAdmin = async () => {
     setClaiming(true);
@@ -89,6 +92,20 @@ function AkunPage() {
     completed: "bg-primary-soft text-primary",
     cancelled: "bg-secondary/10 text-secondary",
   };
+
+  if (atur) {
+    return (
+      <MobileShell>
+        <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-border/60 bg-background/95 px-4 py-3 backdrop-blur">
+          <button type="button" aria-label="Kembali" onClick={() => setAtur(false)} className="-ml-1.5 p-1.5"><ArrowLeft className="h-5 w-5" /></button>
+          <h1 className="flex-1 text-center text-base font-semibold">Pengaturan</h1>
+          <div className="w-7" />
+        </header>
+        <Pengaturan userId={user.id} nama={profile?.full_name ?? ""} onNama={(full_name) => setProfile({ full_name })} onKeluar={keluar} />
+        <div className="h-20" />
+      </MobileShell>
+    );
+  }
 
   return (
     <MobileShell>
@@ -171,6 +188,12 @@ function AkunPage() {
             <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
           </Link>
 
+          <button type="button" onClick={() => { setAtur(true); window.scrollTo(0, 0); }} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-muted/60">
+            <Settings className="h-4 w-4 text-muted-foreground" />
+            <span className="flex-1 text-sm text-foreground">Pengaturan</span>
+            <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
+          </button>
+
           <Link to="/ulasan" className="flex items-center gap-3 px-4 py-3 transition-colors active:bg-muted/60">
             <Star className="h-4 w-4 text-muted-foreground" />
             <span className="flex-1 text-sm text-foreground">Rating & Testimoni</span>
@@ -196,14 +219,6 @@ function AkunPage() {
           )}
         </div>
 
-        {/* Logout */}
-        <button
-          onClick={async () => { await signOut(); toast.success("Berhasil logout"); navigate({ to: "/" }); }}
-          className="w-full rounded-xl border border-border bg-white py-3 text-sm font-medium text-secondary flex items-center justify-center gap-2 transition-colors active:bg-muted/50"
-        >
-          <LogOut className="h-4 w-4" />
-          Keluar
-        </button>
       </div>
     </MobileShell>
   );
