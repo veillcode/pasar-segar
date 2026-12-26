@@ -1,7 +1,7 @@
 // Penyimpanan chat. Sementara di localStorage; ganti isi file ini saat backend sudah ada.
 import { useEffect, useState } from "react";
 
-export interface Pesan { id: string; dari: "pelanggan" | "cs"; teks: string; waktu: string }
+export interface Pesan { id: string; dari: "pelanggan" | "cs"; teks: string; waktu: string; file?: { id: string; nama: string; tipe: string } }
 
 const AWALAN = "chat:";
 
@@ -35,8 +35,8 @@ export function useVersiChat() {
 export function useChat(userId: string) {
   const [, segarkan] = useVersiChat();
   const pesan = baca(userId);
-  const kirim = (dari: Pesan["dari"], teks: string) => {
-    const baru = [...baca(userId), { id: `${Date.now()}-${Math.random()}`, dari, teks, waktu: new Date().toISOString() }];
+  const kirim = (dari: Pesan["dari"], teks: string, file?: Pesan["file"]) => {
+    const baru = [...baca(userId), { id: `${Date.now()}-${Math.random()}`, dari, teks, file, waktu: new Date().toISOString() }];
     try { localStorage.setItem(AWALAN + userId, JSON.stringify(baru)); } catch { /* penyimpanan penuh */ }
     segarkan();
   };
