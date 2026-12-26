@@ -20,6 +20,8 @@ interface OrderRow {
   total: number;
   status: string;
   created_at: string;
+  payment_method?: string;
+  cash_received?: boolean;
 }
 
 function AkunPage() {
@@ -42,7 +44,7 @@ function AkunPage() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("orders").select("id,order_no,total,status,created_at").order("created_at", { ascending: false }).limit(10)
+    supabase.from("orders").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10)
       .then(({ data }) => setOrders(data ?? []));
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle()
       .then(({ data }) => setProfile(data));
@@ -142,8 +144,10 @@ function AkunPage() {
                 <div key={o.id} className="px-4 py-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-mono text-muted-foreground truncate">{o.order_no}</span>
-                    <span className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-medium ${STATUS_STYLE[o.status] ?? "bg-muted text-foreground"}`}>
-                      {STATUS_LABEL[o.status] ?? o.status}
+                    <span className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-medium ${o.payment_method === "cod" && o.status === "paid" && !o.cash_received ? "bg-accent/15 text-foreground" : STATUS_STYLE[o.status] ?? "bg-muted text-foreground"}`}>
+                      {o.status === "paid" && o.payment_method === "cod"
+                        ? (o.cash_received ? "Lunas (COD)" : "COD – belum dibayar")
+                        : STATUS_LABEL[o.status] ?? o.status}
                     </span>
                   </div>
                   <div className="mt-1 flex items-center justify-between gap-2">
