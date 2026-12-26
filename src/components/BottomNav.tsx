@@ -1,7 +1,8 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, LayoutGrid, Package, User } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useStore } from "@/lib/store";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 
 const tabs = [
@@ -14,7 +15,21 @@ const tabs = [
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useAuth();
-  const orderCount = useStore((s) => (user && s.lastOrderId && s.lastOrderUserId === user.id ? 1 : 0));
+  const [orderCount, setOrderCount] = useState(0);
+
+  // angka = pesanan lunas yang belum diterima (sama dengan isi halaman Pesanan)
+  useEffect(() => {
+    if (!user) { setOrderCount(0); return; }
+    let batal = false;
+    const hitung = async () => {
+      const { data } = await supabase.from("orders").select("*").eq("user_id", user.id).eq("status", "paid");
+      const n = (data ?? []).filter((o: any) => !localStorage.getItem(`pesanan-selesai:${o.order_no}`)).length;
+      if (!batal) setOrderCount(n);
+    };
+    hitung();
+    const t = setInterval(hitung, 2000);
+    return () => { batal = true; clearInterval(t); };
+  }, [user, pathname]);
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 mx-auto w-[calc(100%-16px)] max-w-[400px] bg-background">
