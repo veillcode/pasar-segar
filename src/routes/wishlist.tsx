@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { ArrowLeft, Heart } from "lucide-react";
 import { MobileShell } from "@/components/MobileShell";
 import { ProductCard } from "@/components/ProductCard";
@@ -14,12 +14,16 @@ function WishlistPage() {
   const wishlist = useStore((s) => s.wishlist);
   const products = useProducts();
   const items = products.filter((p) => wishlist.includes(p.id));
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
+  // kembali ke halaman sebelumnya; kalau dibuka langsung, ke Akun
+  const kembali = () => (canGoBack ? router.history.back() : router.navigate({ to: "/akun" }));
 
   return (
     <MobileShell>
       <header className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border">
         <div className="flex items-center gap-2 px-4 py-3">
-          <Link to="/" className="p-1.5 -ml-1.5"><ArrowLeft className="h-5 w-5" /></Link>
+          <button type="button" aria-label="Kembali" onClick={kembali} className="p-1.5 -ml-1.5"><ArrowLeft className="h-5 w-5" /></button>
           <h1 className="flex-1 text-center font-semibold text-base">Wishlist</h1>
           <div className="w-7" />
         </div>
