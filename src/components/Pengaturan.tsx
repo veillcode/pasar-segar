@@ -5,13 +5,13 @@ import { MapPicker } from "@/components/MapPicker";
 import { supabase } from "@/integrations/supabase/client";
 
 type Alamat = { nama: string; hp: string; alamat: string; patokan?: string; titik?: { lat: number; lng: number } };
-const input = "w-full rounded-xl border border-border px-3 py-2 text-sm outline-none focus:border-primary";
-const tombol = "w-full rounded-xl bg-primary py-2.5 text-sm font-bold text-primary-foreground";
+const input = "w-full rounded-2xl border border-transparent bg-muted/60 px-4 py-3 text-sm outline-none focus:border-primary focus:bg-white";
+const tombol = "w-full rounded-full bg-primary py-3 active:scale-95 transition-transform text-sm font-bold text-primary-foreground";
 
 function Kartu({ judul, children }: { judul: string; children: ReactNode }) {
   return (
-    <section className="space-y-2 rounded-2xl border border-border bg-white p-4">
-      <p className="text-sm font-semibold">{judul}</p>
+    <section className="space-y-2.5 rounded-3xl bg-white p-4 shadow-[0_8px_24px_-16px_rgba(35,131,79,.55)]">
+      <h2 className="text-lg font-extrabold tracking-tight">{judul}</h2>
       {children}
     </section>
   );
@@ -60,7 +60,7 @@ export function Pengaturan({ userId, nama, onNama, onKeluar }: { userId: string;
         <MapPicker value={a.titik} onChange={(titik) => ubah({ titik })} />
         <button type="button" onClick={simpanAlamat} className={tombol}>Simpan alamat</button>
       </Kartu>
-      <button type="button" onClick={onKeluar} className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-white py-3 text-sm font-medium text-secondary">
+      <button type="button" onClick={onKeluar} className="flex w-full items-center justify-center gap-2 rounded-full bg-secondary/10 py-3 text-sm font-bold text-secondary">
         <LogOut className="h-4 w-4" />Keluar
       </button>
     </div>

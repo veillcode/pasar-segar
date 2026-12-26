@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, User, Receipt, Heart, LogOut, ChevronRight, Loader2, Package, Shield, Star, Settings } from "lucide-react";
+import { ArrowLeft, User, Receipt, Heart, LogOut, Loader2, Package, Shield, Star, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Pengaturan } from "@/components/Pengaturan";
 import { MobileShell } from "@/components/MobileShell";
@@ -34,6 +34,7 @@ function AkunPage() {
   const [claiming, setClaiming] = useState(false);
   const navigate = useNavigate();
   const [atur, setAtur] = useState(false);
+  const [semua, setSemua] = useState(false);
   const keluar = async () => { await signOut(); setAtur(false); toast.success("Berhasil logout"); navigate({ to: "/" }); };
 
   const handleClaimAdmin = async () => {
@@ -47,7 +48,7 @@ function AkunPage() {
 
   useEffect(() => {
     if (!user) return;
-    supabase.from("orders").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(10)
+    supabase.from("orders").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(50)
       .then(({ data }) => setOrders(data ?? []));
     supabase.from("profiles").select("full_name").eq("id", user.id).maybeSingle()
       .then(({ data }) => setProfile(data));
@@ -107,118 +108,81 @@ function AkunPage() {
     );
   }
 
+  const tampil = semua ? orders : orders.slice(0, 3);
+  const pintasan = [
+    { label: "Favorit", icon: Heart, warna: "bg-secondary/10 text-secondary", to: "/wishlist" as const, angka: wishCount },
+    { label: "Ulasan", icon: Star, warna: "bg-accent/20 text-foreground", to: "/ulasan" as const, angka: 0 },
+    ...(isAdmin ? [{ label: "Admin", icon: Shield, warna: "bg-primary-soft text-primary", to: "/admin" as const, angka: 0 }] : []),
+  ];
+  const kotak = "relative flex flex-1 flex-col items-center gap-1.5 rounded-2xl py-3 text-xs font-semibold transition-transform active:scale-95";
+  const bulat = "grid h-11 w-11 place-items-center rounded-2xl";
+
   return (
     <MobileShell>
-      <header className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border/60">
-        <div className="flex items-center gap-2 px-4 py-3">
-          <Link to="/" className="p-1.5 -ml-1.5 text-foreground/80 active:scale-95 transition-transform">
-            <ArrowLeft className="h-5 w-5" />
-          </Link>
-          <h1 className="flex-1 text-center font-semibold text-base">Akun</h1>
-          <div className="w-7" />
+      {/* atap lapak pasar */}
+      <header className="bg-primary px-5 pb-8 pt-5 text-primary-foreground">
+        <div className="flex items-center gap-3">
+          <div className="grid h-16 w-16 shrink-0 -rotate-3 place-items-center rounded-3xl bg-white text-xl font-extrabold text-primary">{initials}</div>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-xl font-extrabold tracking-tight">{profile?.full_name ?? "Pengguna"}</h1>
+            <p className="truncate text-xs opacity-80">{user.email}</p>
+          </div>
+          <button type="button" aria-label="Pengaturan" onClick={() => { setAtur(true); window.scrollTo(0, 0); }} className="grid h-10 w-10 place-items-center rounded-full bg-white/15 active:scale-90">
+            <Settings className="h-5 w-5" />
+          </button>
         </div>
       </header>
+      <div aria-hidden className="flex">
+        {Array.from({ length: 10 }, (_, i) => <span key={i} className={`h-4 flex-1 rounded-b-full ${i % 2 ? "bg-accent" : "bg-primary"}`} />)}
+      </div>
 
-      <div className="px-4 py-4 space-y-5">
-        {/* Profil sederhana */}
-        <div className="flex items-center gap-3 rounded-2xl border border-border bg-white px-4 py-3.5">
-          <div className="h-12 w-12 shrink-0 rounded-full bg-primary-soft text-primary flex items-center justify-center text-sm font-bold">
-            {initials}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <p className="truncate text-sm font-semibold text-foreground">
-                {profile?.full_name ?? "Pengguna"}
-              </p>
-              {isAdmin && (
-                <span className="rounded px-1.5 py-0.5 text-[10px] font-semibold bg-accent/20 text-foreground">
-                  ADMIN
-                </span>
-              )}
-            </div>
-            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
-          </div>
-        </div>
-
-        {/* Pesanan Saya */}
-        <section>
-          <div className="mb-2 flex items-center justify-between px-0.5">
-            <p className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <Receipt className="h-3.5 w-3.5 text-primary" />
-              Pesanan Saya
-            </p>
-            <span className="text-xs text-muted-foreground">{orders.length} pesanan</span>
-          </div>
-
-          <div className="rounded-2xl border border-border bg-white overflow-hidden divide-y divide-border">
-            {orders.length === 0 ? (
-              <div className="px-4 py-7 text-center">
-                <Package className="h-6 w-6 mx-auto text-muted-foreground/50 mb-1.5" />
-                <p className="text-xs text-muted-foreground">Belum ada pesanan</p>
-              </div>
-            ) : (
-              orders.map((o) => (
-                <div key={o.id} className="px-4 py-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-mono text-muted-foreground truncate">{o.order_no}</span>
-                    <span className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-medium ${o.payment_method === "cod" && o.status === "paid" && !o.cash_received ? "bg-accent/15 text-foreground" : STATUS_STYLE[o.status] ?? "bg-muted text-foreground"}`}>
-                      {o.status === "paid" && o.payment_method === "cod"
-                        ? (o.cash_received ? "Lunas (COD)" : "COD – belum dibayar")
-                        : STATUS_LABEL[o.status] ?? o.status}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between gap-2">
-                    <span className="text-xs text-muted-foreground">{formatDateTimeWIB(new Date(o.created_at))}</span>
-                    <span className="text-sm font-semibold text-foreground">{rupiah(o.total)}</span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-
-        {/* Menu */}
-        <div className="rounded-2xl border border-border bg-white overflow-hidden divide-y divide-border">
-          <Link to="/wishlist" className="flex items-center gap-3 px-4 py-3 transition-colors active:bg-muted/60">
-            <Heart className="h-4 w-4 text-muted-foreground" />
-            <span className="flex-1 text-sm text-foreground">Wishlist</span>
-            {wishCount > 0 && (
-              <span className="text-xs text-muted-foreground">{wishCount}</span>
-            )}
-            <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
-          </Link>
-
-          <button type="button" onClick={() => { setAtur(true); window.scrollTo(0, 0); }} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-muted/60">
-            <Settings className="h-4 w-4 text-muted-foreground" />
-            <span className="flex-1 text-sm text-foreground">Pengaturan</span>
-            <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
-          </button>
-
-          <Link to="/ulasan" className="flex items-center gap-3 px-4 py-3 transition-colors active:bg-muted/60">
-            <Star className="h-4 w-4 text-muted-foreground" />
-            <span className="flex-1 text-sm text-foreground">Rating & Testimoni</span>
-            <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
-          </Link>
-
-          {isAdmin ? (
-            <Link to="/admin" className="flex items-center gap-3 px-4 py-3 transition-colors active:bg-muted/60">
-              <Shield className="h-4 w-4 text-muted-foreground" />
-              <span className="flex-1 text-sm text-foreground">Admin Panel</span>
-              <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
+      <div className="space-y-5 px-4 pb-24 pt-4">
+        <nav className="flex gap-2">
+          {pintasan.map(({ label, icon: Icon, warna, to, angka }) => (
+            <Link key={label} to={to} className={kotak}>
+              <span className={`${bulat} ${warna}`}><Icon className="h-5 w-5" /></span>
+              {label}{angka > 0 && ` (${angka})`}
             </Link>
-          ) : (
-            <button
-              onClick={handleClaimAdmin}
-              disabled={claiming}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors active:bg-muted/60 disabled:opacity-60"
-            >
-              <Shield className="h-4 w-4 text-muted-foreground" />
-              <span className="flex-1 text-sm text-foreground">Jadi Admin (jika belum ada)</span>
-              {claiming ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground/60" />}
+          ))}
+          {!isAdmin && (
+            <button type="button" onClick={handleClaimAdmin} disabled={claiming} className={`${kotak} disabled:opacity-60`}>
+              <span className={`${bulat} bg-primary-soft text-primary`}>{claiming ? <Loader2 className="h-5 w-5 animate-spin" /> : <Shield className="h-5 w-5" />}</span>
+              Jadi admin
             </button>
           )}
-        </div>
+        </nav>
 
+        <section>
+          <div className="mb-2 flex items-baseline justify-between">
+            <h2 className="text-lg font-extrabold tracking-tight">Pesanan saya</h2>
+            {orders.length > 3 && (
+              <button type="button" onClick={() => setSemua(!semua)} className="text-xs font-bold text-primary">{semua ? "Ringkas" : `Lihat semua (${orders.length})`}</button>
+            )}
+          </div>
+          {!orders.length && (
+            <Link to="/" className="block rounded-3xl bg-primary-soft p-6 text-center text-sm font-semibold text-primary">
+              <Package className="mx-auto mb-2 h-7 w-7" />Belum ada pesanan. Mulai belanja
+            </Link>
+          )}
+          <ul className="space-y-2">
+            {tampil.map((o) => {
+              const belum = o.status === "paid" && o.payment_method === "cod" && !o.cash_received;
+              return (
+                <li key={o.id} className="flex items-center gap-3 rounded-3xl bg-white p-3 shadow-[0_6px_18px_-12px_rgba(35,131,79,.55)]">
+                  <span className={`${bulat} shrink-0 ${belum ? "bg-accent/20" : "bg-primary-soft text-primary"}`}><Receipt className="h-5 w-5" /></span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-base font-extrabold">{rupiah(o.total)}</p>
+                    <p className="truncate text-[11px] text-muted-foreground">{formatDateTimeWIB(new Date(o.created_at))}</p>
+                    <p className="truncate text-[10px] text-muted-foreground">{o.order_no}</p>
+                  </div>
+                  <span className={`max-w-[92px] shrink-0 rounded-full px-2.5 py-1 text-center text-[10px] font-bold ${belum ? "bg-accent/20 text-foreground" : STATUS_STYLE[o.status] ?? "bg-muted text-foreground"}`}>
+                    {o.status === "paid" && o.payment_method === "cod" ? (belum ? "COD – belum dibayar" : "Lunas (COD)") : STATUS_LABEL[o.status] ?? o.status}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       </div>
     </MobileShell>
   );
