@@ -111,12 +111,11 @@ function AkunPage() {
 
   const tampil = semua ? orders : orders.slice(0, 3);
   const pintasan = [
-    { label: "Favorit", icon: Heart, warna: "bg-rose-100 text-rose-500", to: "/wishlist" as const, angka: wishCount },
-    { label: "Ulasan", icon: Star, warna: "bg-amber-100 text-amber-600", to: "/ulasan" as const, angka: 0 },
-    ...(isAdmin ? [{ label: "Admin", icon: Shield, warna: "bg-primary-soft text-primary", to: "/admin" as const, angka: 0 }] : []),
+    { label: "Favorit", icon: Heart, warna: "text-rose-500", to: "/wishlist" as const, angka: wishCount },
+    { label: "Ulasan", icon: Star, warna: "text-amber-600", to: "/ulasan" as const, angka: 0 },
+    ...(isAdmin ? [{ label: "Admin", icon: Shield, warna: "text-primary", to: "/admin" as const, angka: 0 }] : []),
   ];
-  const kotak = "flex min-w-0 flex-col items-center gap-2 text-sm font-medium transition-transform active:scale-95";
-  const bulat = "relative grid h-16 w-16 place-items-center rounded-full";
+  const kotak = "flex min-w-0 flex-1 items-center justify-center gap-1.5 py-2.5 text-xs font-semibold transition-transform active:scale-95";
 
   return (
     <MobileShell>
@@ -145,25 +144,23 @@ function AkunPage() {
           </div>
         </header>
 
-        <nav className="grid grid-cols-3 px-4">
+        <nav className="mx-6 flex divide-x divide-black/5 rounded-xl border border-black/[.04] bg-white shadow-[0_4px_16px_-6px_rgba(20,40,20,.15)]">
           {pintasan.map(({ label, icon: Icon, warna, to, angka }) => (
             <Link key={label} to={to} className={kotak}>
-              <span className={`${bulat} ${warna}`}>
-                <Icon className="h-7 w-7" />
-                {angka > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-secondary px-1 text-[10px] font-bold text-white">{angka}</span>}
-              </span>
+              <Icon className={`h-4 w-4 shrink-0 ${warna}`} />
               {label}
+              {angka > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-secondary px-1 text-[10px] font-bold text-white">{angka}</span>}
             </Link>
           ))}
           {!isAdmin && (
             <button type="button" onClick={handleClaimAdmin} disabled={claiming} className={`${kotak} disabled:opacity-60`}>
-              <span className={`${bulat} bg-primary-soft text-primary`}>{claiming ? <Loader2 className="h-7 w-7 animate-spin" /> : <Shield className="h-7 w-7" />}</span>
+              {claiming ? <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" /> : <Shield className="h-4 w-4 shrink-0 text-primary" />}
               Jadi admin
             </button>
           )}
         </nav>
 
-        <section className="px-4 pb-6 pt-9">
+        <section className="px-4 pb-6 pt-7">
           <div className="mb-3 flex items-center justify-between gap-3">
             <h2 className="text-xl font-bold tracking-tight">Pesanan saya</h2>
             {orders.length > 3 && (
